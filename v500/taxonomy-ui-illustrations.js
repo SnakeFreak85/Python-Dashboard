@@ -31,11 +31,13 @@ function escapeHtml(value){
   .replace(/'/g,'&#39;');
 }
 
-function classify(value){
+function classify(value,group){
+ const inherited=group?classify(group):'generic';
+ if(inherited!=='generic') return inherited;
  const text=normalize(value);
 
  if(
-  /(vogelspinne|spinne|tarantel|brachypelma|caribena|nhandu|poecilotheria|psalmopoeus|theraphosa|grammostola|avicularia)/.test(
+  /(vogelspinne|spinne|spider|tarantul|tarantel|lasiodora|xenesthis|xenestis|brachypelma|caribena|nhandu|poecilotheria|psalmopoeus|theraphosa|grammostola|avicularia)/.test(
    text
   )
  ){
@@ -43,7 +45,7 @@ function classify(value){
  }
 
  if(
-  /(python|schlange|boa|natter|morelia|antaresia|lampropeltis|pantherophis|regius|reticulatus|molurus)/.test(
+  /(python|schlange|snake|boa|natter|morelia|antaresia|lampropeltis|pantherophis|regius|reticulatus|molurus)/.test(
    text
   )
  ){
@@ -51,7 +53,7 @@ function classify(value){
  }
 
  if(
-  /(chamaleon|chamaeleon|furcifer|calyptratus|trioceros)/.test(
+  /(chamaleon|chamaeleon|chameleon|furcifer|calyptratus|trioceros)/.test(
    text
   )
  ){
@@ -83,7 +85,7 @@ function classify(value){
  }
 
  if(
-  /(frosch|frog|dendrobates|ranitomeya|krote)/.test(
+  /(frosch|frosche|frog|toad|dendrobates|ranitomeya|krote)/.test(
    text
   )
  ){
@@ -91,7 +93,7 @@ function classify(value){
  }
 
  if(
-  /(agame|waran|leguan|iguana|echse|anolis|pogona|varanus)/.test(
+  /(agame|waran|leguan|iguana|echse|lizard|anolis|pogona|varanus)/.test(
    text
   )
  ){
@@ -99,7 +101,7 @@ function classify(value){
  }
 
  if(
-  /(mantis|insekt|kafer|heuschrecke|schabe|phasmid)/.test(
+  /(mantis|insekt|insect|kafer|heuschrecke|schabe|phasmid)/.test(
    text
   )
  ){
@@ -737,10 +739,10 @@ function generic(label){
  );
 }
 
-function illustrationFor(value){
+function illustrationFor(value,group){
  const label=clean(value)||'Tier';
 
- switch(classify(label)){
+ switch(classify(label,group)){
   case 'spider':
    return spider(label);
 

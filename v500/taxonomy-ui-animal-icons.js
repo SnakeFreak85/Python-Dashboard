@@ -117,9 +117,9 @@ function tortoiseIcon(label){
   </svg>`);
 }
 
-function illustrationFor(value){
+function illustrationFor(value,group){
  const label=clean(value)||'Tier';
- switch(classify(label)){
+ switch(classify(label,group)){
   case 'chameleon': return image('chameleon',label);
   case 'gecko': return image('gecko',label);
   case 'snake': return image('python',label);
@@ -127,7 +127,7 @@ function illustrationFor(value){
   case 'tortoise': return tortoiseIcon(label);
   case 'generic': return emptyIcon(label);
   default: return iconFrame(
-   fallback(label)
+   fallback(label,group)
   );
  }
 }

@@ -302,8 +302,11 @@ function decorateFolder(button){
  target.className=
   'tc2TaxSilhouetteHost';
 
- target.innerHTML=
-  illustrationFor(title);
+ if(!button.classList.contains('tc2ArchiveFolder')){
+  target.innerHTML=illustrationFor(title,button.dataset.animalGroup);
+ }else{
+  target.innerHTML=illustrationFor(title);
+ }
 
  button.dataset.tc2Silhouette='1';
 }
@@ -402,7 +405,7 @@ function decorateAnimal(card){
 
  target.innerHTML=
   illustrationFor(
-   animalLabel(card)
+   animalLabel(card),card.dataset.animalGroup
   );
 
  card.dataset.tc2Silhouette='1';

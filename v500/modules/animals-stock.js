@@ -72,7 +72,7 @@ function viewSwitch(view){
  `;
 }
 
-function folderGrid(items,onclick){
+function folderGrid(items,onclick,group){
  if(!items.length){
   return `
    <div class="tc2EmptyState">
@@ -91,6 +91,7 @@ function folderGrid(items,onclick){
     return `
      <button
       class="tc2TaxFolder"
+      data-animal-group="${P.esc(group||item.label)}"
       onclick="${onclick(item)}"
      >
       <span>●●●</span>
@@ -150,6 +151,7 @@ function animalIconGrid(rows,options){
     return `
      <button
       class="tc2TaxAnimal"
+      data-animal-group="${P.esc(animal.animalGroup||'')}"
       ${status?`data-status="${P.esc(status)}"`:''}
       onclick="NGT500.route('profile',{animalId:'${P.jsArg(NGTStore.animalId(animal))}'})"
      >
@@ -358,7 +360,8 @@ function render(args){
        P.jsArg(item.label)+
        "'})"
       );
-     }
+     },
+     group
     )}
    </div>
   `;
