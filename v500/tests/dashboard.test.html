@@ -289,47 +289,14 @@ async function run(){
   const dashboardRoot=rootFor(
    win.NGT500.modules.dashboard.render()
   );
-  const dashboardStats=valuesByLabel(
-   dashboardRoot,
-   '.tc21StartStat'
-  );
+  const groupLinks=dashboardRoot.querySelectorAll('.tc21StartStock .tc2StockGroup');
+  equal('Startseite zeigt aktive Bestandsgruppen ohne Nachzuchten',groupLinks.length,1);
+  equal('Startseite zeigt die echte Gruppenbezeichnung',groupLinks[0]?.dataset.group,'Pythons');
+  equal('Startseite zählt nur Bestandstiere in der Gruppenkarte',groupLinks[0]?.querySelector('strong').textContent,'1');
 
-  equal(
-   'Startseite zählt nur aktive Bestandstiere',
-   dashboardStats.Bestand,
-   '1'
-  );
-  equal(
-   'Startseite zählt aktive Nachzuchten getrennt',
-   dashboardStats.Nachzuchten,
-   '1'
-  );
-  equal(
-   'Startseite zählt alle Futterpositionen',
-   dashboardStats.Futter,
-   '2'
-  );
-  equal(
-   'Startseite zählt nur kritische Futterpositionen',
-   dashboardStats.Niedrig,
-   '1'
-  );
-
-  const welcomeText=
-   dashboardRoot.querySelector(
-    '.tc21Welcome'
-   ).textContent;
-
-  record(
-   'Startseite zeigt zwei aktive Tiere',
-   welcomeText.includes('2')&&
-   welcomeText.includes('Tiere')
-  );
-  record(
-   'Startseite zeigt drei fällige Aufgaben',
-   welcomeText.includes('3')&&
-   welcomeText.includes('Aufgaben')
-  );
+  const dueLink=dashboardRoot.querySelector('.tc21DueAction');
+  record('Startseite verlinkt fällige Aufgaben',
+   dueLink.textContent.includes('3 fällige Aufgaben')&&dueLink.getAttribute('onclick').includes('smartDashboard'));
 
   const quickActions=
    dashboardRoot.querySelectorAll(
@@ -350,29 +317,8 @@ async function run(){
    !quickText.includes('Dokument')
   );
 
-  const navigationCards=
-   dashboardRoot.querySelectorAll(
-    '.tc21StartNavCard'
-   );
-  const navigationText=
-   dashboardRoot.querySelector(
-    '.tc21StartNavigation'
-   ).textContent;
-
-  equal(
-   'Startseite zeigt vier priorisierte Bereiche',
-   navigationCards.length,
-   4
-  );
-  record(
-   'Startseite ersetzt den doppelten Smart-Dashboard-Einstieg durch Futterbedarf',
-   navigationText.includes('Bestand')&&
-   navigationText.includes('Nachzuchten')&&
-   navigationText.includes('Futterbedarf')&&
-   !navigationText.includes('Smart Dashboard')&&
-   !navigationText.includes('Futterbestand')&&
-   !navigationText.includes('TerraControl KI')
-  );
+  record('Vollständiger Bestand ist von der Startseite erreichbar',
+   dashboardRoot.querySelector('.tc21AllAnimals')?.getAttribute('onclick').includes('animals'));
 
   if(!win.NGT500.modules.account){
    win.NGTApp.loadAccount();
@@ -632,11 +578,10 @@ async function run(){
   equal('Futterbedarf gruppiert Geckos',geckoDemand.totalQuantity,1);
   equal('Pythons verwenden die hinterlegte Ratte',pythonDemand.items[0].label,'Frost Ratte 150 g');
 
-  const demandCard=dashboardRoot.querySelector('.tc21StartNavCard.foodDemand');
-  record(
-   'Startseite enthält den Button Futterbedarf',
-   !!demandCard&&demandCard.getAttribute('onclick').includes('foodDemand')
-  );
+  const foodRoot=rootFor(win.NGT500.modules.food.render({}));
+  record('Futterverwaltung verlinkt Futterbedarf und Preisvergleich',
+   !!foodRoot.querySelector('.tc2FoodLinks [onclick*="foodDemand"]')&&
+   !!foodRoot.querySelector('.tc2FoodLinks [onclick*="feederPrices"]'));
 
   const demandGroupsRoot=rootFor(
    win.NGTSmartDashboard.renderFoodDemand({})
@@ -717,11 +662,11 @@ async function run(){
 
   const refreshedStock=
    win.document.querySelector(
-    '.tc21StartStat.animals b'
+    '.tc21StartStock .tc2StockGroup[data-group="Pythons"] strong'
    );
 
   equal(
-   'Startseite aktualisiert Kennzahlen nach Store-Änderung',
+   'Startseite aktualisiert Gruppenzahlen nach Store-Änderung',
    refreshedStock
     ?refreshedStock.textContent.trim()
     :'',

@@ -336,7 +336,8 @@ function syncBrowserRoute(record,previous,options){
 function routeLabel(name){
  const labels={
   dashboard:'Startseite',
-  smartDashboard:'Smart Dashboard',
+  smartDashboard:'Aufgaben',
+  more:'Mehr',
   breeding:'Verpaarungsplanung',
   feederPrices:'Futterpreisvergleich',
   feederPriceResults:'Vergleichsergebnisse',
@@ -362,50 +363,51 @@ function routeLabel(name){
  return labels[name]||'Zurück';
 }
 
-function shouldShowBack(name){
- return name!=='dashboard'&&
-  name!=='smartDashboard';
+function shouldShowBack(name,args){
+ if(name==='animals')return !!(args.group||args.status||args.create||args.hkn||args.edit!==undefined||args.editId);
+ return !['dashboard','smartDashboard','more'].includes(name);
 }
 
-function appTop(name){
- if(
-  name==='dashboard'||
-  name==='smartDashboard'
- ){
-  return '';
- }
+const iconPaths={
+ home:'m3 10 9-7 9 7v10H3z M9 20v-6h6v6',
+ tasks:'M8 5H5v16h14V5h-3 M8 3h8v4H8z M8 13l3 3 5-6',
+ stock:'m3 7 9-4 9 4-9 4z M3 12l9 4 9-4 M3 17l9 4 9-4',
+ food:'M5 10h14l3 8c0 3-20 3-20 0z M8 10l1-4m3 4V4m3 6-1-4',
+ more:'M5 12h.01M12 12h.01M19 12h.01',
+ qr:'M3 3h6v6H3z M15 3h6v6h-6z M3 15h6v6H3z M15 15h3v3h3v3m-6 0v-3m6-6v2',
+ search:'M16 16l5 5 M18 11a7 7 0 1 1-14 0 7 7 0 0 1 14 0',
+ arrow:'m9 6 6 6-6 6',
+ breeding:'M12 14a5 5 0 1 1-10 0 5 5 0 0 1 10 0Zm10-4a5 5 0 1 1-10 0 5 5 0 0 1 10 0ZM7 19v3m-2-1h4m9-14 3-4m-3 0h3v3',
+ egg:'M12 3C8.5 3 5 9.5 5 14a7 7 0 1 0 14 0c0-4.5-3.5-11-7-11Z',
+ document:'M5 3h9l5 5v13H5z M14 3v6h5 M8 13h8m-8 4h6',
+ account:'M16 8a4 4 0 1 1-8 0 4 4 0 0 1 8 0ZM4 21a8 7 0 0 1 16 0z',
+ backup:'M20 6c0 2-4 3-8 3s-8-1-8-3 4-3 8-3 8 1 8 3ZM4 6v12c0 2 4 3 8 3s8-1 8-3V6M4 12c0 2 4 3 8 3s8-1 8-3',
+ settings:'M9 3h6l1 3 3 1 2 4-2 2v3l-4 3-3-1-3 1-4-3v-3l-2-2 2-4 3-1z M15 11a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z',
+ help:'M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0ZM9.5 8a2.5 2.5 0 1 1 4.6 1.4c-.5.8-2.1 1.3-2.1 3.1m0 4h.01',
+ bell:'M5 17h14c-2-2-2-5-2-8A5 5 0 0 0 7 9c0 3 0 6-2 8Zm5 3a2 2 0 0 0 4 0',
+ chat:'M3 4h18v13H9l-6 4z M7 9h10m-10 4h7'
+};
 
- return `
-  <header class="tc2AppTop tc2ModuleTop">
-   <button
-    type="button"
-    class="tc2Menu"
-    onclick="NGT500.openMenu()"
-    aria-label="Menü öffnen"
-   >
-    ☰
-   </button>
-
-   <div class="tc2HeadTitle">
-    <h1>${esc(routeLabel(name))}</h1>
-    <p>TerraControl · TC2</p>
-   </div>
-
-   <div class="tc2Sync">
-    <span>●</span>
-    <b>TC2</b>
-    <small>Bereich</small>
-   </div>
-
-   <div class="tc2Avatar">
-    TC
-   </div>
-  </header>
- `;
+function icon(name){
+ return `<svg class="tc2NavIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+  stroke-width="${name==='more'?3:1.75}" stroke-linecap="round" stroke-linejoin="round"
+  aria-hidden="true" focusable="false"><path d="${iconPaths[name]}"/></svg>`;
 }
 
-function backBar(name){
- if(!shouldShowBack(name)){
+function appTop(){
+ return `<header class="tc2BrandHeader">
+  <svg class="tc2BrandGecko" viewBox="0 0 72 35" aria-hidden="true" focusable="false">
+   <path fill="currentColor" d="M66 4c4 0 6 3 3 6l-9 4c-4 1-6 2-9 5-6 5-15 6-25 5C14 23 7 27 3 34c-2-10 9-16 20-16 10 0 14-7 24-9l7-1c4-3 8-5 12-4Z"/>
+   <path d="m31 21-4 7 6 2m4-13-4-6-5 1m16 9 2 6 7 1m-6-14 6 2 4 6"
+    fill="none" stroke="currentColor" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"/>
+   <circle cx="64" cy="7" r="1" fill="#15230d"/>
+  </svg>
+  <span>TerraControl</span>
+ </header>`;
+}
+
+function backBar(name,args){
+ if(!shouldShowBack(name,args)){
   return '';
  }
 
@@ -428,53 +430,24 @@ function backBar(name){
 
 function primaryNavigation(name){
  const entries=[
-  {route:'smartDashboard',icon:'▥',label:'Übersicht'},
-  {route:'dashboard',icon:'●●●',label:'Start'},
-  {route:'food',icon:'⌂',label:'Futter'},
-  {route:'qr',icon:'▱',label:'QR'},
-  {route:'settings',icon:'⚙',label:'System'}
+  {route:'dashboard',icon:'home',label:'Start'},
+  {route:'smartDashboard',icon:'tasks',label:'Aufgaben'},
+  {route:'animals',icon:'stock',label:'Bestand',related:['profile','qr','specialConditions']},
+  {route:'food',icon:'food',label:'Futter',related:['foodDemand','feederPrices','feederPriceResults']},
+  {route:'more',icon:'more',label:'Mehr',related:['offspring','breeding','announcements',
+   'settings','account','backup','support','chat','analytics','releaseTest']}
  ];
 
- return `
-  <nav
-   class="tc2SDnav tc2GlobalBottomNav"
-   aria-label="Hauptnavigation"
-  >
-   ${entries.map(function(entry){
-    return `
-     <button
-      type="button"
-     class="${
-      (
-       name===entry.route||
-       (
-        name==='announcements'&&
-        entry.route==='settings'
-       )
-      )
-       ?'on'
-       :''
-     }"
-      onclick="NGT500.route('${entry.route}')"
-      ${
-       (
-        name===entry.route||
-        (
-         name==='announcements'&&
-         entry.route==='settings'
-        )
-       )
-        ?'aria-current="page"'
-        :''
-      }
-     >
-      ${entry.icon}
-      <span>${entry.label}</span>
-     </button>
-    `;
-   }).join('')}
-  </nav>
- `;
+ return `<nav class="tc2SDnav tc2GlobalBottomNav" aria-label="Hauptnavigation">
+  ${entries.map(function(entry){
+   const active=name===entry.route||entry.related?.includes(name);
+   return `<button type="button" class="${active?'on':''}"
+    ${active?`aria-current="${name===entry.route?'page':'true'}"`:''}
+    onclick="NGT500.route('${entry.route}')">
+    ${icon(entry.icon)}<span>${entry.label}</span>
+   </button>`;
+  }).join('')}
+ </nav>`;
 }
 
 function renderRoute(record,options){
@@ -560,8 +533,8 @@ function renderRoute(record,options){
  }
 
  app.innerHTML=
-  appTop(normalized.name)+
-  backBar(normalized.name)+
+  appTop()+
+  backBar(normalized.name,normalized.args)+
   html+
   primaryNavigation(normalized.name);
 
@@ -1036,13 +1009,12 @@ function notice(message,options){
 }
 
 function openMenu(){
- $('drawer').classList.add('open');
- $('overlay').classList.add('show');
+ route('more');
 }
 
 function closeMenu(){
- $('drawer').classList.remove('open');
- $('overlay').classList.remove('show');
+ $('drawer')?.classList.remove('open');
+ $('overlay')?.classList.remove('show');
 }
 
 function toast(msg,type){
@@ -1104,6 +1076,7 @@ window.NGT500={
  closeModal:closeModal,
  confirmAction:confirmAction,
  notice:notice,
+ icon:icon,
  openMenu:openMenu,
  closeMenu:closeMenu,
  toast:toast

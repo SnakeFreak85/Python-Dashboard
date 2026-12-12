@@ -398,6 +398,10 @@ function render(args){
    </div>
   </div>
 
+  <div class="tc2FoodLinks">
+   <button type="button" onclick="NGT500.route('foodDemand')">Futterbedarf</button>
+   <button type="button" onclick="NGT500.route('feederPrices')">Futterpreisvergleich</button>
+  </div>
   ${summaryCards(items)}
   ${editor()}
   ${inventoryList(items,{})}

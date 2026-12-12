@@ -232,7 +232,7 @@ function testRuntime(){
 
     const routes=[
      'dashboard','smartDashboard','animals','offspring','breeding','profile',
-     'food','qr','backup','assistant','chat','support','announcements'
+     'food','qr','backup','assistant','chat','support','announcements','more'
     ];
 
     routes.forEach(function(name){
@@ -247,34 +247,19 @@ function testRuntime(){
      );
     });
 
-    const drawerLabels=Array.from(
-     doc.querySelectorAll('#drawer .tc2DrawerItem b')
-    ).map(function(label){
-     return label.textContent.trim();
-    });
-
     record(
-     'Hamburger-Menü enthält sieben ergänzende Ziele',
-     drawerLabels.length===7,
-     String(drawerLabels.length)
+     'Mehr bündelt Zucht, Dokumente, Verwaltung und Hilfe',
+     !!app.querySelector('.tc2MorePage')&&['Verpaarungsplanung','Abgabenachweise',
+      'Backup','Support','Einstellungen'].every(label=>app.textContent.includes(label))
     );
     record(
-     'Hamburger-Menü ist auf ergänzende Bereiche reduziert',
-     drawerLabels.join('|')===
-      'Bestand|Nachzuchten|Support|Backup|TerraControl KI|Schnelleingabe|Konto',
-     drawerLabels.join('|')
+     'Wortmarke enthält keine Versionsangabe',
+     app.querySelector('.tc2BrandHeader')?.textContent.trim()==='TerraControl'
     );
     record(
-     'Hamburger-Menü enthält keine Hauptnavigation',
-     !drawerLabels.some(function(label){
-      return [
-       'Startseite',
-       'Smart Dashboard',
-       'Futterbestand',
-       'QR / Tierpass',
-       'Einstellungen'
-      ].includes(label);
-     })
+     'Fünf Hauptziele in der Reihenfolge des Entwurfs',
+     Array.from(app.querySelectorAll('.tc2GlobalBottomNav button span'))
+      .map(label=>label.textContent).join('|')==='Start|Aufgaben|Bestand|Futter|Mehr'
     );
 
     win.NGT500.route('dashboard',{}, {replace:true,noHistory:true});
@@ -286,9 +271,9 @@ function testRuntime(){
 
     win.NGT500.route('smartDashboard',{}, {replace:true,noHistory:true});
     record(
-     'Smart Dashboard markiert Übersicht',
+     'Smart Dashboard markiert Aufgaben',
      app.querySelector('.tc2GlobalBottomNav .on span')&&
-      app.querySelector('.tc2GlobalBottomNav .on span').textContent==='Übersicht'
+      app.querySelector('.tc2GlobalBottomNav .on span').textContent==='Aufgaben'
     );
 
     win.NGT500.route('food',{}, {replace:true,noHistory:true});
@@ -298,13 +283,14 @@ function testRuntime(){
       app.querySelector('.tc2GlobalBottomNav .on span').textContent==='Futter'
     );
 
-    const systemButton=Array.from(
+    const moreButton=Array.from(
      app.querySelectorAll('.tc2GlobalBottomNav button')
     ).find(function(button){
-     return button.textContent.includes('System');
+     return button.textContent.includes('Mehr');
     });
 
-    systemButton.click();
+    moreButton.click();
+    app.querySelector('.tc2MorePage button[onclick*=settings]').click();
 
     await new Promise(function(resolve){
      let attempts=0;
@@ -325,14 +311,14 @@ function testRuntime(){
     });
 
     record(
-     'Systemziel wird aus der Hauptnavigation geladen',
+     'Einstellungen werden aus Mehr geladen',
      win.NGT500.current()&&
       win.NGT500.current().name==='settings'
     );
     record(
-     'Einstellungen markieren System',
+     'Einstellungen markieren Mehr',
      app.querySelector('.tc2GlobalBottomNav .on span')&&
-      app.querySelector('.tc2GlobalBottomNav .on span').textContent==='System'
+      app.querySelector('.tc2GlobalBottomNav .on span').textContent==='Mehr'
     );
 
     const previousTheme=win.NGTTheme.current();
@@ -341,7 +327,7 @@ function testRuntime(){
     );
     record(
      'Einstellungen bieten Hell und Dunkel an',
-     app.querySelectorAll('.tc2ThemeChoice').length===2
+     !!lightThemeButton&&!!app.querySelector('.tc2ThemeChoice[onclick*="dark"]')
     );
     if(lightThemeButton){
      lightThemeButton.click();
@@ -417,8 +403,8 @@ function testRuntime(){
      :0;
 
     record(
-     '360px-Startseite behält drei kompakte Schnellaktionen',
-     quickColumns===3,
+     '360px-Startseite zeigt die Schnellaktionen in zwei Spalten',
+     quickColumns===2,
      String(quickColumns)
     );
 

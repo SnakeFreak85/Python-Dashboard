@@ -143,7 +143,7 @@ function activeStatusFor(animal){
 }
 
 function countBy(rows,keyFunction){
- const map={};
+ const map=Object.create(null);
 
  rows.forEach(function(row){
   const key=

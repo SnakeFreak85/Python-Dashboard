@@ -16,14 +16,11 @@ function dateLabel(value){
 }
 
 function profileRouteArgs(row){
- if(row&&row.animalId){
-  return `{animalId:'${jsArg(row.animalId)}'}`;
- }
-
- return (
-  `{t:'${jsArg(row&&row.t)}',`+
-  `i:${Number((row&&row.i)||0)}}`
- );
+ const tab=row.type==='Gewicht'?'weights':'feeds';
+ const target=row.animalId
+  ?{animalId:row.animalId,tab}
+  :{t:row.t,i:row.i,tab};
+ return esc(JSON.stringify(target));
 }
 
 function feedEnabled(animal){
@@ -308,23 +305,7 @@ function render(){
 
  return `
   <section class="tc2SD">
-   <header class="tc2SDtop">
-    <button onclick="NGT500.openMenu()">
-     ☰
-    </button>
-
-    <div>
-     <h2>Smart Dashboard</h2>
-     <p>Deine intelligente Übersicht</p>
-    </div>
-
-    <div class="tc2SDsync">
-     <b>☁ Synchronisiert</b>
-     <span>Heute</span>
-    </div>
-
-    <strong>TC</strong>
-   </header>
+   <h1>Aufgaben</h1>
 
    <div class="tc2SDkpis">
     ${kpi(
@@ -384,7 +365,7 @@ function render(){
      today.length
       ?today
        .slice(0,3)
-       .map(taskRow)
+       .map((row,index)=>taskRow(row,index,false))
        .join('')+
        (
         today.length>3
@@ -617,6 +598,7 @@ function renderFoodDemand(args){
 window.NGTSmartDashboard={
  render:render,
  renderFoodDemand:renderFoodDemand,
+ dueTasks:dueTasks,
  openDueTasks:openDueTasks,
  feedEnabled:feedEnabled,
  weightEnabled:weightEnabled,

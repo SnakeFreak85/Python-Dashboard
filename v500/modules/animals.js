@@ -210,6 +210,7 @@ function render(args){
 
 window.NGTAnimals={
  openEditor:P.editor.openEditor,
+ search:P.stock.search,
  save:P.editor.save,
  remove:remove,
  removeById:removeById,

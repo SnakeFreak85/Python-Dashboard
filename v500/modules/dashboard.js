@@ -1,7 +1,6 @@
 (function(){
 'use strict';
 
-let statusTimer=null;
 let dataRefreshTimer=null;
 let announcement=null;
 let announcementUnsubscribe=null;
@@ -89,27 +88,6 @@ function userName(){
  }
 
  return '';
-}
-
-function cloudLabel(){
- try{
-  return window.NGTFirebaseSync
-   ?NGTFirebaseSync.label()
-   :'Firebase-Anmeldung nötig';
-
- }catch(error){
-  return 'Firebase-Anmeldung nötig';
- }
-}
-
-function updateCloudStatus(){
- const element=document.getElementById(
-  'dashboardCloudStatus'
- );
-
- if(element){
-  element.textContent=cloudLabel();
- }
 }
 
 function announcementKey(value){
@@ -474,55 +452,18 @@ async function migrateAllPhotos(){
  }
 }
 
-function stat(
- icon,
- value,
- label,
- className
-){
- return `
-  <div class="tc21StartStat ${className||''}">
-   <span>${icon}</span>
-
-   <b>${value}</b>
-
-   <small>${esc(label)}</small>
-  </div>
- `;
-}
-
-function navigationCard(
- icon,
- title,
- subtitle,
- count,
- action,
- className
-){
- return `
-  <button
-   type="button"
-   class="tc21StartNavCard ${className||''}"
-   onclick="${action}"
-  >
-   <span class="tc21StartNavIcon">
-    ${icon}
-   </span>
-
-   <span class="tc21StartNavText">
-    <b>${esc(title)}</b>
-    <small>${esc(subtitle)}</small>
-   </span>
-
-   ${
-    count!==null&&count!==undefined
-     ?`<strong>${count}</strong>`
-     :''
-   }
-
-   <em>›</em>
+function stockShortcuts(){
+ const groups=NGTAnimalsInternal.stock.groups()
+  .sort((a,b)=>b.count-a.count).slice(0,2);
+ return `<section class="tc21StartStock">
+  <h2>Mein Bestand</h2>
+  ${groups.length?`<div class="tc21StartGroupGrid">
+   ${groups.map(group=>NGTAnimalsInternal.stock.groupTile(group,true)).join('')}
+  </div>`:'<p class="muted">Noch keine Tiere im Bestand.</p>'}
+  <button type="button" class="tc21AllAnimals" onclick="NGT500.route('animals')">
+   <span>Alle Tiere</span>${NGT500.icon('arrow')}
   </button>
- `;
+ </section>`;
 }
 
 function quickAction(
@@ -728,105 +669,21 @@ function render(){
 
  const name=userName();
 
- const stockCount=
-  NGTDashboardData.stockAnimals().length;
- const offspringCount=
-  NGTDashboardData.offspringAnimals().length;
- const foodCount=
-  NGTDashboardData.foodInventory().length;
- const lowCount=
-  NGTDashboardData.lowFood().length;
- const tasks=
-   NGTDashboardData.dueTaskCount(0);
- const breedingCount=
-  NGTStore.breedingPlans
-   ?NGTStore.breedingPlans().filter(function(plan){
-     return ![
-      'completed',
-      'cancelled',
-      'archived'
-     ].includes(plan.status);
-    }).length
-   :0;
+ const tasks=NGTSmartDashboard.dueTasks().length;
 
  return `
   <section class="tc2Screen tc2Start tc21Start">
 
-   <header class="tc2AppTop">
-    <button
-     class="tc2Menu"
-     onclick="NGT500.openMenu()"
-    >
-     ☰
+   <section class="tc21StartToday">
+    <h1>Hallo${name?' '+esc(name):''}</h1>
+    <button type="button" class="tc21DueAction" onclick="NGT500.route('smartDashboard')">
+     ${NGT500.icon('tasks')}
+     <span>${tasks} ${tasks===1?'fällige Aufgabe':'fällige Aufgaben'}</span>
+     ${NGT500.icon('arrow')}
     </button>
-
-    <div class="tc2HeadTitle">
-     <h1>TerraControl</h1>
-     <p>Version 1.0.4 RC11</p>
-    </div>
-
-    <div class="tc2Sync">
-     <span>☁</span>
-
-     <b id="dashboardCloudStatus">
-      ${esc(cloudLabel())}
-     </b>
-
-     <small>Heute</small>
-    </div>
-
-    <div class="tc2Avatar">
-     TC
-    </div>
-   </header>
-
-   <section class="tc21Welcome">
-    <div>
-     <h2>
-      Hallo${name?' '+esc(name):''} 👋
-     </h2>
-
-     <p class="tc21WelcomeSummary">
-      <span>${stockCount+offspringCount} Tiere</span>
-      <span aria-hidden="true">·</span>
-      <strong>${tasks} ${tasks===1?'fällige Aufgabe':'fällige Aufgaben'}</strong>
-     </p>
-    </div>
-
-    <span>🐍</span>
    </section>
 
    ${renderAnnouncement()}
-
-   <section class="tc21StartStats">
-    ${stat(
-     '🐾',
-     stockCount,
-     'Bestand',
-     'animals'
-    )}
-
-    ${stat(
-     '🥚',
-     offspringCount,
-     'Nachzuchten',
-     'offspring'
-    )}
-
-    ${stat(
-     '🥩',
-     foodCount,
-     'Futter',
-     'food'
-    )}
-
-    ${stat(
-     '!',
-     lowCount,
-     'Niedrig',
-     lowCount?'warn':'ok'
-    )}
-   </section>
 
    ${renderPhotoMigrationCard()}
 
@@ -838,7 +695,7 @@ function render(){
     <div class="tc21StartQuickGrid">
      ${quickAction(
       'M12 5v14M5 12h14',
-      'Tier',
+      'Tier anlegen',
       'NGTDashboard.manualAnimal()'
      )}
 
@@ -863,59 +720,7 @@ function render(){
     </div>
    </section>
 
-   <section class="tc21StartNavigation">
-    <div class="tc21StartSectionHead">
-     <h2>Bereiche</h2>
-    </div>
-
-    <div class="tc21StartNavList">
-     ${navigationCard(
-      '●●●',
-      'Bestand',
-      'Tiergruppen und Tiere öffnen',
-      stockCount,
-      "NGT500.route('animals',{})",
-      'animals'
-     )}
-
-     ${navigationCard(
-      '🥚',
-      'Nachzuchten',
-      'Eigener Bereich und Nummernkreis',
-      offspringCount,
-      "NGT500.route('offspring',{})",
-      'offspring'
-     )}
-
-     ${navigationCard(
-      '🥩',
-      'Futterbedarf',
-      'Nach Tiergruppen und Standardfutter aufgeschlüsselt',
-      null,
-      "NGT500.route('foodDemand')",
-      'foodDemand'
-     )}
-
-     ${navigationCard(
-      '⚭',
-      'Verpaarungsplanung',
-      'Verpaarungen, Gelege, Würfe und Inkubation',
-      breedingCount,
-      "NGT500.route('breeding')",
-      'breeding'
-     )}
-
-     ${navigationCard(
-      '€',
-      'Futterpreisvergleich',
-      'Stammlieferant und günstigere Angebote vergleichen',
-      null,
-      "NGT500.route('feederPrices')",
-      'feederPrices'
-     )}
-
-    </div>
-   </section>
+   ${stockShortcuts()}
 
   </section>
  `;
@@ -942,22 +747,10 @@ function smartDashboardProxy(){
 
 function afterRender(){
  tc2(true);
- updateCloudStatus();
-
- if(statusTimer){
-  clearInterval(statusTimer);
- }
-
- statusTimer=setInterval(
-  updateCloudStatus,
-  1500
- );
-
  startAnnouncementListener();
 }
 
 window.NGTDashboard={
- updateCloudStatus:updateCloudStatus,
  manualAnimal:manualAnimal,
  manualOffspring:manualOffspring,
  toggleBestand:toggleBestand,

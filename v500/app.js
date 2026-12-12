@@ -42,45 +42,41 @@ function openMissingRoute(event){
  }
 }
 
-function navButton(icon,label,action,group){
- return '<button class="tc2DrawerItem '+(group||'')+'" onclick="'+action+'"><span>'+icon+'</span><b>'+label+'</b></button>';
+function moreSection(title,items){
+ return `<section class="tc2MoreSection">
+  <h2>${title}</h2>
+  ${items.map(function([label,icon,route,href]){
+   const content=`${NGT500.icon(icon)}<span>${label}</span>${NGT500.icon('arrow')}`;
+   return href
+    ?`<a href="${href}">${content}</a>`
+    :`<button type="button" onclick="NGT500.route('${route}')">${content}</button>`;
+  }).join('')}
+ </section>`;
 }
 
-function navGroup(title,items){
- return '<div class="tc2DrawerGroup"><div class="tc2DrawerGroupTitle">'+title+'</div>'+items.join('')+'</div>';
-}
-
-function nav(){
- const d=document.getElementById('drawer');
- if(!d)return;
- d.innerHTML=`
-  <div class="tc2DrawerHead">
-   <div class="tc2DrawerLogo">TC</div>
-   <div><h2>TerraControl</h2><p>Version 1.0.4 RC11</p></div>
-  </div>
-  ${navGroup('Bestand',[
-   navButton('●●●','Bestand',"NGT500.route('animals')"),
-   navButton('🥚','Nachzuchten',"NGT500.route('offspring')")
+function moreView(){
+ return `<section class="tc2MorePage">
+  <h1>Mehr</h1>
+  ${moreSection('Zucht und Dokumente',[
+   ['Verpaarungsplanung','breeding','breeding'],
+   ['Nachzuchten','egg','offspring'],
+   ['Abgabenachweise','document',null,'./abgabe.html']
   ])}
-  ${navGroup('Verwaltung',[
-   navButton('✉','Support',"NGT500.route('support')"),
-   navButton('💾','Backup',"NGT500.route('backup')")
+  ${moreSection('Verwaltung',[
+   ['Konto und Synchronisation','account','account'],
+   ['Backup','backup','backup'],
+   ['Einstellungen','settings','settings']
   ])}
-  ${navGroup('KI',[
-   navButton('💬','TerraControl KI',"NGT500.route('chat')"),
-   navButton('⚡','Schnelleingabe',"NGT500.route('assistant')")
+  ${moreSection('Hilfe',[
+   ['Support','help','support'],
+   ['Mitteilungen','bell','announcements'],
+   ['TerraControl KI','chat','chat']
   ])}
-  ${navGroup('Konto',[
-   navButton('👤','Konto',"NGTApp.loadAccount()")
-  ])}`;
+ </section>`;
 }
 
 function init(){
- const menuButton=document.getElementById('menuBtn');
- const overlay=document.getElementById('overlay');
- if(menuButton)menuButton.onclick=NGT500.openMenu;
- if(overlay)overlay.onclick=NGT500.closeMenu;
- nav();
+ NGT500.register('more',{render:moreView});
  NGT500.on('route-missing',openMissingRoute);
  const restored=NGT500.restoreRoute();
  if(!restored){NGT500.route('dashboard',{}, {replace:true,noHistory:true});}

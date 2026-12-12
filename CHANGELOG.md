@@ -4,6 +4,10 @@ Alle relevanten Änderungen an TerraControl werden in dieser Datei dokumentiert.
 
 ## 1.0.4-rc.11
 
+- Neue Hauptnavigation mit Start, Aufgaben, Bestand, Futter und Mehr. Auf der
+  Startseite führen Kacheln direkt in Tiergruppen und zu fälligen Aufgaben.
+  Der Bestand bietet eine Suche und einen direkten QR-Zugang.
+
 - Startseite mit kompakterer Begrüßung, flachen Kennzahlen und besser lesbaren Schnellaktionen überarbeitet.
 
 - Der Abgabenachweis kennzeichnet jeden Eintrag der Pflegehistorie mit Kategorie und Datum, auch auf PDF-Folgeseiten. Die Abschnittsüberschriften haben in der mobilen Vorschau einen dunklen Text auf hellem Grund.

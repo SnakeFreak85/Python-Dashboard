@@ -721,12 +721,13 @@ Barrierearme Beschriftungen, sinnvolle `aria-label`-Werte und Tastaturverhalten 
 Startseite und Smart Dashboard sind die visuellen Referenzen. Ihr kompakter, zentrierter Mobile-First-Rahmen ist auch auf großen Bildschirmen beabsichtigt.
 
 - `v500.html` initialisiert den `tc2RefMode`.
-- Startseite und Smart Dashboard rendern ihre Referenzköpfe selbst.
-- `v500/core.js` fügt über `appTop()` allen übrigen internen Routen zentral denselben kompakten Kopf hinzu.
-- Der Hamburger-Button, die Inhaltsbreite, der TC-Avatar, der dunkle Hintergrund und die Kartenradien müssen visuell konsistent bleiben.
-- Einzelne Module dürfen keinen weiteren konkurrierenden App-Kopf oder eigenen Drawer einführen.
+- `core.js` rendert Wortmarke und Hauptnavigation für alle internen Routen.
+  `app.js` registriert `more` und lädt seine dynamischen Zielmodule bei Bedarf.
+- Start- und Bestandsansicht nutzen dieselben Tiergruppen aus
+  `animals-stock.js`. Die Bestandssuche liest je nach gewählter Ansicht den
+  aktiven Bestand oder das Archiv und öffnet Profile per stabiler Tier-ID.
 - Unteransichten und dynamisch geladene Module müssen ebenfalls über das zentrale Routing gerendert werden.
-- Eigenständige öffentliche Seiten verwenden die TC2-Standalone-Klassen, weil dort kein App-Drawer verfügbar ist.
+- Eigenständige öffentliche Seiten verwenden die TC2-Standalone-Klassen.
 
 Der frühere breite, über die gesamte Desktopfläche laufende Kopf der Modul-Seiten ist nicht mehr der gewünschte Standard.
 

@@ -1,6 +1,7 @@
 const TC_VERSION='1.0.4-rc.11';
 const TC_CACHE=
- 'terracontrol-'+TC_VERSION+'-breeding-4-genetics-5-bulk-actions-1-household-1-i18n-7-announcements-i18n-1-offspring-stock-1-food-planning-2-feeder-prices-4-special-conditions-1-start-2';
+ 'terracontrol-'+TC_VERSION+'-breeding-4-genetics-5-bulk-actions-1-household-1-i18n-7-announcements-i18n-1-offspring-stock-1-food-planning-2-feeder-prices-4-special-conditions-1-start-2-navigation-1';
+const NAVIGATION_QUERY='&nav=1';
 const SPECIAL_CONDITIONS_QUERY='&sc=1';
 const VERSION_QUERY='?v='+TC_VERSION;
 const LIGHT_THEME_QUERY=
@@ -68,17 +69,17 @@ const APP_SHELL=[
  './v500/tc2.css'+LIGHT_THEME_QUERY+SPECIAL_CONDITIONS_QUERY,
  './v500/taxonomy-ui-color.css'+PROFILE_RECOMMENDATION_QUERY,
  './v500/theme.css'+LIGHT_THEME_QUERY,
- './v500/tc2-polish.css'+TC2_POLISH_QUERY,
+ './v500/tc2-polish.css'+TC2_POLISH_QUERY+NAVIGATION_QUERY,
  './v500/i18n.css'+I18N_QUERY,
 
  './v500/vendor/qrcode.min.js'+VERSION_QUERY,
  './v500/locales/de.js'+I18N_QUERY,
- './v500/locales/en.js'+I18N_QUERY+'-feeder-prices-4'+SPECIAL_CONDITIONS_QUERY,
- './v500/locales/it.js'+I18N_QUERY+'-feeder-prices-4'+SPECIAL_CONDITIONS_QUERY,
- './v500/locales/hu.js'+I18N_QUERY+'-feeder-prices-4'+SPECIAL_CONDITIONS_QUERY,
+ './v500/locales/en.js'+I18N_QUERY+'-feeder-prices-4'+SPECIAL_CONDITIONS_QUERY+NAVIGATION_QUERY,
+ './v500/locales/it.js'+I18N_QUERY+'-feeder-prices-4'+SPECIAL_CONDITIONS_QUERY+NAVIGATION_QUERY,
+ './v500/locales/hu.js'+I18N_QUERY+'-feeder-prices-4'+SPECIAL_CONDITIONS_QUERY+NAVIGATION_QUERY,
  './v500/i18n.js'+I18N_QUERY,
 
- './v500/core.js'+CORE_FOOD_PLANNING_QUERY+SPECIAL_CONDITIONS_QUERY,
+ './v500/core.js'+CORE_FOOD_PLANNING_QUERY+SPECIAL_CONDITIONS_QUERY+NAVIGATION_QUERY,
  './v500/date-display.js'+DATE_DISPLAY_QUERY,
  './v500/theme.js'+VERSION_QUERY,
  './v500/id-manager.js'+VERSION_QUERY,
@@ -106,6 +107,7 @@ const APP_SHELL=[
  './v500/assets/taxonomy/gecko.png',
  './v500/assets/taxonomy/python.png',
  './v500/assets/taxonomy/spider.png',
+ './v500/assets/taxonomy/spider.png?v=spider-3',
 
  './v500/ai-engine.js'+VERSION_QUERY,
  './v500/ai-context.js'+VERSION_QUERY,
@@ -115,17 +117,17 @@ const APP_SHELL=[
  './v500/ai-actions.js'+VERSION_QUERY,
 
  './v500/dashboard-data.js'+DASHBOARD_FOOD_PLANNING_QUERY+SPECIAL_CONDITIONS_QUERY,
- './v500/smart-dashboard.js'+DASHBOARD_FOOD_PLANNING_QUERY+SPECIAL_CONDITIONS_QUERY,
+ './v500/smart-dashboard.js'+DASHBOARD_FOOD_PLANNING_QUERY+SPECIAL_CONDITIONS_QUERY+NAVIGATION_QUERY,
  './v500/photo-storage.js'+HOUSEHOLD_QUERY,
 
- './v500/modules/dashboard.js'+START_FOOD_PLANNING_QUERY,
+ './v500/modules/dashboard.js'+START_FOOD_PLANNING_QUERY+NAVIGATION_QUERY,
  './v500/hkn-import.js'+VERSION_QUERY,
 
- './v500/modules/animals-core.js'+ANIMAL_ARCHIVE_QUERY,
+ './v500/modules/animals-core.js'+ANIMAL_ARCHIVE_QUERY+NAVIGATION_QUERY,
  './v500/modules/animals-food.js'+VERSION_QUERY,
- './v500/modules/animals-stock.js'+ANIMAL_ARCHIVE_QUERY+SPECIAL_CONDITIONS_QUERY,
+ './v500/modules/animals-stock.js'+ANIMAL_ARCHIVE_QUERY+SPECIAL_CONDITIONS_QUERY+NAVIGATION_QUERY,
  './v500/modules/animals-editor.js'+BREEDING_QUERY,
- './v500/modules/animals.js'+ANIMAL_BULK_ACTIONS_QUERY+SPECIAL_CONDITIONS_QUERY,
+ './v500/modules/animals.js'+ANIMAL_BULK_ACTIONS_QUERY+SPECIAL_CONDITIONS_QUERY+NAVIGATION_QUERY,
 
  './v500/modules/offspring-core.js'+ANIMAL_ARCHIVE_QUERY,
  './v500/modules/offspring-editor.js'+OFFSPRING_BREEDING_QUERY,
@@ -143,7 +145,7 @@ const APP_SHELL=[
 
  './v500/feeder-price-service.js'+VERSION_QUERY+'&r=feeder-prices-4',
  './v500/modules/feeder-prices.js'+VERSION_QUERY+'&r=feeder-prices-4',
- './v500/modules/food.js'+FOOD_PLANNING_QUERY,
+ './v500/modules/food.js'+FOOD_PLANNING_QUERY+NAVIGATION_QUERY,
  './v500/modules/qr.js'+VERSION_QUERY,
  './v500/modules/backup.js'+BREEDING_QUERY,
  './v500/modules/assistant-v2.js'+VERSION_QUERY,
@@ -156,7 +158,8 @@ const APP_SHELL=[
  './v500/announcement-service.js'+ANNOUNCEMENTS_I18N_QUERY,
  './v500/modules/support.js'+VERSION_QUERY,
  './v500/modules/announcements.js'+ANNOUNCEMENTS_I18N_QUERY,
- './v500/app.js'+HOUSEHOLD_QUERY
+ './v500/modules/settings.js'+HOUSEHOLD_QUERY,
+ './v500/app.js'+HOUSEHOLD_QUERY+NAVIGATION_QUERY
 ];
 
 self.addEventListener(

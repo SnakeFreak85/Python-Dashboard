@@ -30,7 +30,8 @@ function backButton(args){
  if(args&&args.genus){
   return `
    <button
-    onclick="NGT500.route('animals',{group:'${P.jsArg(args.group)}'})"
+    data-group="${P.esc(args.group)}"
+    onclick="NGT500.route('animals',{group:this.dataset.group})"
    >
     ‹ ${P.esc(args.group)}
    </button>
@@ -72,6 +73,69 @@ function viewSwitch(view){
  `;
 }
 
+function groups(){
+ return P.countBy(P.allActive(),row=>row.a.animalGroup);
+}
+
+function groupTile(group,compact){
+ const decoration=window.NGTTaxonomyUI?.illustrationFor(group.label,group.label)||NGT500.icon('stock');
+ return `<button type="button" class="tc2StockGroup ${compact?'tc2StockGroupCompact':''}"
+  data-group="${P.esc(group.label)}"
+  onclick="NGT500.route('animals',{group:this.dataset.group})">
+  <span class="tc2StockGroupIcon" aria-hidden="true">${decoration}</span>
+  <span class="tc2StockGroupName" data-tc-i18n-skip>${P.esc(group.label)}</span>
+  <strong>${group.count}</strong>
+  ${compact?'':NGT500.icon('arrow')}
+ </button>`;
+}
+
+function searchBox(){
+ return `<div class="tc2StockSearch" role="search">
+  ${NGT500.icon('search')}
+  <input type="search" aria-label="Tier suchen" placeholder="Name, Tier-ID oder Art"
+   oninput="NGTAnimals.search(this)">
+ </div>`;
+}
+
+function searchableText(value){
+ return String(value||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+}
+
+function search(input){
+ const page=input.closest('.tc2StockBrowse');
+ const results=page.querySelector('.tc2StockSearchResults');
+ const folders=page.querySelector('.tc2StockFolders');
+ const terms=searchableText(input.value).trim().split(/\s+/).filter(Boolean);
+ folders.hidden=terms.length>0;
+ results.hidden=!terms.length;
+ if(!terms.length){
+  results.innerHTML='';
+  return;
+ }
+
+ const archive=page.dataset.view==='archive';
+ const rows=(archive?P.allArchived():P.allActive()).filter(function(row){
+  const animal=row.a;
+  const fields=searchableText([
+   animal.name,animal.publicId,animal.displayId,NGTStore.animalId(animal),
+   AnimalEngine.getScientificName(animal),animal.animalGroup,animal.genus,animal.species
+  ].filter(Boolean).join(' '));
+  return terms.every(term=>fields.includes(term));
+ });
+
+ results.innerHTML=rows.length
+  ?animalIconGrid(rows,{showStatus:archive})
+  :'<p class="tc2EmptyState">Keine passenden Tiere gefunden.</p>';
+}
+
+function browseHeading(title){
+ return `<div class="tc2StockHead">
+  <h1>${title}</h1>
+  <button type="button" class="tc2StockQr" aria-label="QR-Scanner"
+   onclick="NGT500.route('qr')">${NGT500.icon('qr')}</button>
+ </div>`;
+}
+
 function folderGrid(items,onclick,group){
  if(!items.length){
   return `
@@ -92,7 +156,7 @@ function folderGrid(items,onclick,group){
      <button
       class="tc2TaxFolder"
       data-animal-group="${P.esc(group||item.label)}"
-      onclick="${onclick(item)}"
+      onclick="${P.esc(onclick(item))}"
      >
       <span>●●●</span>
       <b>${P.esc(item.label)}</b>
@@ -159,7 +223,8 @@ function animalIconGrid(rows,options){
       class="tc2TaxAnimal"
       data-animal-group="${P.esc(animal.animalGroup||'')}"
       ${status?`data-status="${P.esc(status)}"`:''}
-      onclick="NGT500.route('profile',{animalId:'${P.jsArg(NGTStore.animalId(animal))}'})"
+      data-animal-id="${P.esc(NGTStore.animalId(animal))}"
+      onclick="NGT500.route('profile',{animalId:this.dataset.animalId})"
      >
       <div>${image}</div>
       <b>${P.esc(animal.publicId||animal.displayId||'')}</b>
@@ -240,42 +305,28 @@ function archiveView(args){
   })
   :all;
 
+ if(!status){
+  return `<section class="tc2AnimalsPage tc2AnimalsArchive tc2StockBrowse" data-view="archive">
+   ${browseHeading('Bestand')}
+   ${searchBox()}
+   ${viewSwitch('archive')}
+   <div class="tc2StockFolders">${archiveFolderGrid(folders)}</div>
+   <div class="tc2StockSearchResults" hidden></div>
+  </section>`;
+ }
+
  return `
   <div class="tc2PageCard tc2AnimalsPage tc2AnimalsArchive">
    <div class="tc2PageHead">
     <div>
      ${backButton({view:'archive',status:status})}
-     <h2>${status?P.esc(status):'Tierarchiv'}</h2>
-
-     <p class="muted">
-      ${
-       status
-        ?rows.length+' '+(rows.length===1?'Tier':'Tiere')+' mit diesem Status.'
-        :'Statusordner entstehen automatisch. Alle Profile und Historien bleiben vollständig erhalten.'
-      }
-     </p>
+     <h2>${P.esc(status)}</h2>
+     <p class="muted">${rows.length} ${rows.length===1?'Tier':'Tiere'}</p>
     </div>
    </div>
 
    ${viewSwitch('archive')}
-
-   ${
-    status
-     ?(
-      rows.length
-       ?animalIconGrid(rows,{showStatus:true})
-       :`
-      <div class="tc2EmptyState">
-       <h3>Keine Tiere mit diesem Status</h3>
-
-       <p class="muted">
-        Für „${P.esc(status)}“ sind keine Tiere gespeichert.
-       </p>
-      </div>
-       `
-     )
-     :archiveFolderGrid(folders)
-   }
+   ${animalIconGrid(rows,{showStatus:true})}
   </div>
  `;
 }
@@ -292,39 +343,18 @@ function render(args){
  const all=P.allActive();
 
  if(!group){
-  const groups=P.countBy(
-   all,
-   function(row){
-    return row.a.animalGroup||'Unsortiert';
-   }
-  );
-
-  return `
-   <div class="tc2PageCard tc2AnimalsPage">
-    <div class="tc2PageHead">
-     <div>
-      <h2>Bestand</h2>
-
-      <p class="muted">
-       Dynamische Tiergruppen aus deinem Bestand.
-      </p>
-     </div>
-    </div>
-
-    ${viewSwitch('active')}
-
-    ${folderGrid(
-     groups,
-     function(item){
-      return (
-       "NGT500.route('animals',{group:'"+
-       P.jsArg(item.label)+
-       "'})"
-      );
-     }
-    )}
+  const items=groups();
+  return `<section class="tc2AnimalsPage tc2StockBrowse">
+   ${browseHeading('Bestand')}
+   ${searchBox()}
+   ${viewSwitch('active')}
+   <div class="tc2StockFolders">
+    ${items.length?`<div class="tc2StockGroupList">
+     ${items.map(group=>groupTile(group,false)).join('')}
+    </div>`:'<p class="tc2EmptyState">Noch keine Tiere im Bestand.</p>'}
    </div>
-  `;
+   <div class="tc2StockSearchResults" hidden></div>
+  </section>`;
  }
 
  const groupRows=all.filter(function(row){
@@ -408,7 +438,10 @@ function render(args){
 
 P.stock={
  render:render,
- archiveView:archiveView
+ archiveView:archiveView,
+ groups:groups,
+ groupTile:groupTile,
+ search:search
 };
 
 })();

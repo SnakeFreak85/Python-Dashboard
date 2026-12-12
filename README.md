@@ -140,6 +140,16 @@ taxonomy-ui.js
 
 `taxonomy.js` bleibt der Daten-Controller und stellt die kompatible öffentliche `NGTTaxonomy`-API bereit. `taxonomy-ui.js` bleibt der UI-Controller und stellt `NGTTaxonomyUI` bereit. Normalisierung, lokaler Cache, Cloud-Synchronisation, Illustrationen und DOM-Dekoration liegen in getrennten internen Modulen.
 
+## Navigation
+
+**Start** zeigt fällige Aufgaben, vier Schnellaktionen und bis zu zwei
+Tiergruppen aus dem aktiven Bestand. Die Kacheln führen direkt in die jeweilige
+Gruppe. **Bestand** öffnet die vollständige Gruppenansicht mit Suche nach Name,
+Tier-ID und Art, Archiv und QR-Zugang. **Futter** bündelt den Futterbestand,
+Futterbedarf und Futterpreisvergleich. Unter **Mehr** stehen Zucht, Nachzuchten,
+Abgabenachweise, Konto, Backup, Einstellungen sowie Hilfe.
+Die Versionsnummer ist in den Einstellungen sichtbar.
+
 ## Besonderheiten pro Tier
 
 Im Tierprofil steht **Besonderheiten** direkt über **Tier löschen**. Dort

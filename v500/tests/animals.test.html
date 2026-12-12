@@ -231,6 +231,20 @@ async function run(){
   record('archivierte Tiergruppe wird ausgeblendet',!inventoryText.includes('Boas'));
   record('Bestand bietet eine Archivansicht an',inventoryText.includes('Archiv'));
 
+  const stockSearch=win.document.querySelector('.tc2StockSearch input');
+  const searchFor=value=>{
+   stockSearch.value=value;
+   stockSearch.dispatchEvent(new win.Event('input',{bubbles:true}));
+   return win.document.querySelector('.tc2StockSearchResults .tc2TaxAnimal')?.dataset.animalId;
+  };
+  equal('Bestandssuche findet Tiername',searchFor('luna'),lunaId);
+  equal('Bestandssuche findet Tier-ID',searchFor(lunaId),lunaId);
+  equal('Bestandssuche findet wissenschaftliche Art',searchFor('python regius'),lunaId);
+  equal('Aktive Suche blendet archivierte Tiere aus',searchFor('Archiviert'),undefined);
+  searchFor('');
+  record('Leere Suche zeigt die Bestandsgruppen wieder',
+   !win.document.querySelector('.tc2StockFolders').hidden);
+
   win.NGT500.route('animals',{view:'archive'});
 
   const archiveText=win.document.getElementById('app').textContent;
@@ -238,6 +252,14 @@ async function run(){
   record('Archiv zeigt den dynamischen Ordner Reserviert',archiveText.includes('Reserviert'));
   record('aktives Tier wird im Archiv ausgeblendet',!archiveText.includes('Luna'));
   record('Nachzucht wird im Tierarchiv ausgeblendet',!archiveText.includes('Nachzucht'));
+  const archiveSearch=win.document.querySelector('.tc2StockSearch input');
+  archiveSearch.value='Archiviert';
+  archiveSearch.dispatchEvent(new win.Event('input',{bubbles:true}));
+  equal('Archivsuche findet ältere Tiere über stabile ID',
+   win.document.querySelector('.tc2StockSearchResults .tc2TaxAnimal')?.dataset.animalId,archivedId);
+  archiveSearch.value='';
+  archiveSearch.dispatchEvent(new win.Event('input',{bubbles:true}));
+
   record(
    'Archiv erzeugt nur Ordner für tatsächlich vorhandene Status',
    !archiveText.includes('Verstorben')&&
