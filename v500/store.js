@@ -305,6 +305,12 @@ function normalizeAnimal(a,t,i){
 
   cleanPhotoData(a);
 
+  [a.feeds,a.sheds,a.weights,a.health].forEach(function(entries){
+    entries.forEach(function(entry){
+      if(entry&&typeof entry==='object'&&!entry.id)entry.id=NGT500.uid();
+    });
+  });
+
   a.feeds.sort(byDate);
   a.sheds.sort(byDate);
   a.weights.sort(byDate);
@@ -1326,6 +1332,7 @@ function recordFeed(ref,input){
     row.a.feeds=[];
   }
 
+  event.stockQuantity=0;
   row.a.feeds.push(event);
   AnimalEngine.resolveSpecialConditions(row.a,event,'feeding');
 
@@ -1333,11 +1340,9 @@ function recordFeed(ref,input){
     input.deductStock===true&&
     inventoryItem
   ){
-    inventoryItem.qty=Math.max(
-      0,
-      Number(inventoryItem.qty||0)-
-      event.quantity
-    );
+    const available=Math.max(0,Number(inventoryItem.qty)||0);
+    event.stockQuantity=Math.min(available,event.quantity);
+    inventoryItem.qty=available-event.stockQuantity;
   }
 
   save();
@@ -1400,6 +1405,7 @@ function recordFeedsBulk(requests){
   }
 
   prepared.forEach(function(entry){
+    entry.event.stockQuantity=entry.event.quantity;
     if(!Array.isArray(entry.row.a.feeds))entry.row.a.feeds=[];
     entry.row.a.feeds.push(entry.event);
     AnimalEngine.resolveSpecialConditions(entry.row.a,entry.event,'feeding');
@@ -1533,6 +1539,144 @@ function recordHealth(ref,input){
     animal:row.a,
     event:event
   };
+}
+
+function saveCareTask(ref,input){
+  const row=resolveAnimal(ref);
+  if(!row||!input)return null;
+  const tasks=AnimalEngine.careTasks(row.a);
+  const old=input.id?tasks.find(task=>task.id===input.id):null;
+  if(input.id&&!old)return null;
+  const task=AnimalEngine.createCareTask(input,old?.id||NGT500.uid());
+  if(!task)return null;
+
+  row.a.careTasks=old?tasks.map(item=>item===old?task:item):[...tasks,task];
+  save();
+  return task;
+}
+
+function completeCareTask(ref,id){
+  const row=resolveAnimal(ref);
+  if(!row||!AnimalEngine.isActiveAnimal(row.a))return null;
+  const task=AnimalEngine.careTasks(row.a).find(item=>item.id===id&&item.enabled!==false);
+  const date=NGT500.today();
+  if(!task||AnimalEngine.nextCareDate(row.a,task)>date)return null;
+
+  const history=Array.isArray(row.a.careLogs)?row.a.careLogs:[];
+  const event={id:NGT500.uid(),taskId:id,title:task.title,date};
+  row.a.careLogs=[...history,event];
+  save();
+  return event;
+}
+
+function correctConditionEffects(animal,kind,old,event){
+  if(kind!=='feeds'&&kind!=='sheds')return;
+  const reason=kind==='feeds'?'feeding':'shedding';
+  const dateChanged=old.date!==event.date;
+  const outcomeChanged=kind==='feeds'
+    ?(old.accepted!==false)!==(event.accepted!==false)
+    :(old.complete!==false)!==(event.complete!==false);
+  if(!dateChanged&&!outcomeChanged)return;
+
+  const entries=AnimalEngine.specialEntries(animal);
+  if(!entries.length)return;
+  const reopened=new Set();
+  animal.specialConditions=entries.map(function(entry){
+    let revised=entry;
+    if(entry.endEventId===old.id){
+      reopened.add(entry.id);
+      revised={...entry,endedOn:'',endReason:'',endEventId:''};
+    }
+    if(entry.retryEventId===old.id&&!entry.retryOn){
+      reopened.add(entry.id);
+      revised={...revised,retryOn:entry.usedRetryOn||'',retryEventId:'',usedRetryOn:''};
+    }
+    return revised;
+  });
+  const correctedList=animal[kind];
+  if(reopened.size){
+    const conditions={specialConditions:animal.specialConditions.filter(entry=>reopened.has(entry.id))};
+    const relevant=AnimalEngine.sortHistory(correctedList,'asc')
+      .filter(item=>item.date>=old.date||item.id===event.id);
+    relevant.forEach(item=>AnimalEngine.resolveSpecialConditions(conditions,item,reason));
+    const updated=new Map(conditions.specialConditions.map(entry=>[entry.id,entry]));
+    animal.specialConditions=animal.specialConditions.map(entry=>updated.get(entry.id)||entry);
+  }
+  AnimalEngine.resolveSpecialConditions(animal,event,reason);
+}
+
+function adjustFeedBooking(old,event,input){
+  const oldQuantity=AnimalEngine.normalizeFeedEvent(old).quantity;
+  if(event.quantity===oldQuantity)return null;
+  const previous=typeof old.stockQuantity==='number'
+    ?old.stockQuantity
+    :input.previousStockQuantity===''||input.previousStockQuantity==null
+      ?NaN
+      :Number(input.previousStockQuantity);
+  if(!Number.isFinite(previous)||previous<0||previous>oldQuantity){
+    return {error:'Bitte gib an, wie viele Futtertiere ursprünglich abgebucht wurden.'};
+  }
+  event.stockQuantity=previous>0?event.quantity:0;
+  if(!previous)return null;
+
+  const item=db.foodInventory.find(entry=>entry.id===old.foodInventoryId);
+  if(!item)return {error:'Die ursprüngliche Futterposition ist nicht mehr vorhanden.'};
+  const remaining=Number(item.qty||0)+previous-event.stockQuantity;
+  if(!Number.isFinite(remaining)||remaining<0){
+    return {error:'Der Futterbestand reicht für die Korrektur nicht aus.'};
+  }
+  return {item,remaining};
+}
+
+function updateHistoryEntry(ref,kind,id,input){
+  const creators={
+    feeds:AnimalEngine.createFeedEvent,
+    sheds:AnimalEngine.createShedEvent,
+    weights:AnimalEngine.createWeightEvent,
+    health:AnimalEngine.createHealthEvent,
+    careLogs:entry=>entry
+  };
+  if(!Object.hasOwn(creators,kind)||!id||!input)return null;
+  const row=resolveAnimal(ref);
+  const list=row?.a[kind];
+  const index=Array.isArray(list)?list.findIndex(entry=>entry?.id===id):-1;
+  if(index<0)return null;
+
+  const old=list[index];
+  const date=AnimalEngine.specialDate(input.date);
+  if(!date)return {error:'Bitte gib ein gültiges Datum ein.'};
+  const changes={date,note:String(input.note||'').trim()};
+  if(kind==='feeds'){
+    const quantity=Number(input.quantity);
+    if(!Number.isSafeInteger(quantity)||quantity<1)return {error:'Bitte gib eine gültige Stückzahl ein.'};
+    Object.assign(changes,{quantity,accepted:input.accepted!==false});
+  }
+  if(kind==='weights')changes.weight=input.weight;
+  if(kind==='sheds'){
+    const measurement=AnimalEngine.spiderMeasurement(input);
+    if(input.bodyLengthMm&&!measurement.bodyLengthMm)return {error:'Bitte gib eine gültige Körperlänge ein.'};
+    const complete=input.complete!==false;
+    Object.assign(changes,measurement,{complete,stage:complete?measurement.stage:''});
+  }
+  if(kind==='health'){
+    changes.title=String(input.title||'').trim();
+    changes.status=String(input.status||'').trim();
+  }
+  if(kind==='careLogs'&&date>NGT500.today()){
+    return {error:'Ein Pflegeabschluss kann nicht in der Zukunft liegen.'};
+  }
+
+  const event=creators[kind]({...old,...changes});
+  if(!event)return {error:'Bitte prüfe die Eingaben.'};
+  const booking=kind==='feeds'?adjustFeedBooking(old,event,input):null;
+  if(booking?.error)return booking;
+
+  list[index]=event;
+  if(booking)booking.item.qty=booking.remaining;
+  if(kind==='weights')row.a.weight=AnimalEngine.latest(list)?.weight||'';
+  correctConditionEffects(row.a,kind,old,event);
+  save();
+  return {event};
 }
 
 function deleteHistoryEntry(
@@ -1910,6 +2054,9 @@ window.NGTStore={
   recordWeight,
   recordShed,
   recordHealth,
+  updateHistoryEntry,
+  saveCareTask,
+  completeCareTask,
   deleteHistoryEntry,
 
   updateFoodStock,

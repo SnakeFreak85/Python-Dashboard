@@ -306,8 +306,13 @@ async function createPhotoBlobsFromDataUrl(dataUrl){
   return {fullBlob,thumbBlob};
 }
 
-async function prepareEmbeddedImage(image){
-  const plans=[
+async function prepareEmbeddedImage(image,small=false){
+  const maxBytes=small?48*1024:EMBEDDED_IMAGE_MAX_BYTES;
+  const plans=small?[
+    {maxSize:480,quality:0.68},
+    {maxSize:360,quality:0.55},
+    {maxSize:260,quality:0.48}
+  ]:[
     {maxSize:1200,quality:0.76},
     {maxSize:900,quality:0.68},
     {maxSize:700,quality:0.58}
@@ -320,12 +325,12 @@ async function prepareEmbeddedImage(image){
       plan.quality
     );
 
-    if(blob.size<=EMBEDDED_IMAGE_MAX_BYTES){
+    if(blob.size<=maxBytes){
       return {
         data:await fileToDataUrl(blob),
         type:'image/jpeg',
         bytes:blob.size,
-        maxBytes:EMBEDDED_IMAGE_MAX_BYTES
+        maxBytes:maxBytes
       };
     }
   }
@@ -335,7 +340,7 @@ async function prepareEmbeddedImage(image){
   );
 }
 
-async function prepareEmbeddedFile(file){
+async function prepareEmbeddedFile(file,small=false){
   if(!file){
     throw new Error('Keine Bilddatei ausgewählt.');
   }
@@ -350,7 +355,8 @@ async function prepareEmbeddedFile(file){
   }
 
   return prepareEmbeddedImage(
-    await loadImageFromFile(file)
+    await loadImageFromFile(file),
+    small
   );
 }
 

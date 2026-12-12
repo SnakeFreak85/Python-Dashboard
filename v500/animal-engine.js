@@ -561,6 +561,7 @@ function historyEvents(animal,options){
             "shed",
             "weight",
             "health",
+            "care",
             "photo"
         ];
 
@@ -677,6 +678,12 @@ function historyEvents(animal,options){
             });
     }
 
+    if(enabled("care")){
+        (Array.isArray(animal.careLogs)?animal.careLogs:[]).forEach(function(entry){
+            add("care",entry.date,"Pflegeaufgabe",entry.title,"✓",entry);
+        });
+    }
+
     if(enabled("photo")){
         (animal.photos||[])
             .forEach(function(entry){
@@ -714,6 +721,63 @@ function specialDate(value){
     return Number.isFinite(time)&&new Date(time).toISOString().slice(0,10)===date
         ?date
         :"";
+}
+
+function careTasks(animal){
+    return Array.isArray(animal?.careTasks)
+        ?animal.careTasks.filter(task=>task&&task.id)
+        :[];
+}
+
+function createCareTask(input,id){
+    const title=text(input.title).slice(0,100);
+    const interval=Number(input.intervalDays);
+    const firstDue=specialDate(input.firstDue);
+    if(!title||!firstDue||!Number.isSafeInteger(interval)||interval<1||interval>3650){
+        return null;
+    }
+    return {id,title,intervalDays:interval,firstDue,enabled:input.enabled!==false};
+}
+
+function nextCareDate(animal,task){
+    const history=Array.isArray(animal.careLogs)?animal.careLogs:[];
+    const last=latest(history.filter(entry=>entry.taskId===task.id));
+    if(!last)return task.firstDue;
+    const time=Date.parse(specialDate(last.date))+task.intervalDays*86400000;
+    return Number.isFinite(time)?new Date(time).toISOString().slice(0,10):task.firstDue;
+}
+
+function spiderMeasurement(input){
+    const length=positiveNumber(input?.bodyLengthMm);
+    return {
+        bodyLengthMm:length,
+        stage:text(input?.stage).slice(0,32)
+    };
+}
+
+function spiderHistory(animal){
+    const baseline=animal?.spiderBaseline;
+    const first=baseline&&specialDate(baseline.date)
+        ?[{...spiderMeasurement(baseline),date:baseline.date}]
+        :[];
+    const sheds=Array.isArray(animal?.sheds)?animal.sheds:[];
+    const measurements=sheds.filter(entry=>entry.bodyLengthMm||entry.stage||entry.photo)
+        .map(function(entry){
+            const values=spiderMeasurement(entry);
+            if(entry.complete===false)values.stage="";
+            return {...values,date:entry.date,photo:entry.photo};
+        });
+    return sortHistory(first.concat(measurements),"desc");
+}
+
+function nextSpiderStage(animal,date){
+    const known=spiderHistory(animal).find(entry=>entry.stage&&entry.date<=date);
+    const match=known?.stage.match(/^(FH|L)\s*(\d+)$/i);
+    if(!match)return "";
+    const intervening=(animal.sheds||[]).filter(entry=>
+        entry.complete!==false&&entry.date>known.date&&entry.date<date
+    ).length;
+    return match[1].toUpperCase()+" "+(Number(match[2])+intervening+1);
 }
 
 function specialEntries(animal){
@@ -774,10 +838,10 @@ function resolveSpecialConditions(animal,event,reason){
     animal.specialConditions=animal.specialConditions.map(entry=>{
         if(!active.includes(entry)||entry.startedOn>date)return entry;
         if(success&&entry.type===type){
-            return endSpecialCondition(entry,date,reason);
+            return {...endSpecialCondition(entry,date,reason),endEventId:event.id};
         }
         if(reason==="feeding"&&entry.retryOn&&entry.retryOn<=date){
-            return {...entry,retryOn:""};
+            return {...entry,retryOn:"",usedRetryOn:entry.retryOn,retryEventId:event.id};
         }
         return entry;
     });
@@ -916,6 +980,20 @@ window.AnimalEngine={
     feedLabel,
 
     formatFeedEvent,
+
+    specialDate,
+
+    careTasks,
+
+    createCareTask,
+
+    nextCareDate,
+
+    spiderMeasurement,
+
+    spiderHistory,
+
+    nextSpiderStage,
 
     specialTypes,
 

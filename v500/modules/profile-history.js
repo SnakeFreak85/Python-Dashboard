@@ -9,7 +9,7 @@ if(!P){
  );
 }
 
-function shedForm(){
+function shedForm(animal){
  return `
   <div class="subcard tc2SubCard">
    <h3>Häutung eintragen</h3>
@@ -20,6 +20,11 @@ function shedForm(){
     type="date"
     value="${NGT500.today()}"
    >
+
+   ${NGTCareUI.spider(animal)?`
+    <label><input id="shedComplete" type="checkbox" checked> Vollständig</label>
+    ${NGTCareUI.shedFields(animal)}
+   `:''}
 
    <button onclick="NGTProfile.addShed()">
     Häutung speichern
@@ -112,7 +117,7 @@ function weightList(animal){
  `;
 }
 
-function addShed(){
+async function addShed(){
  const animal=P.current();
  const date=document.getElementById(
   'shedDate'
@@ -122,16 +127,39 @@ function addShed(){
   return;
  }
 
- const result=NGTStore.recordShed(
-  P.getContext(),
-  {
-   date:
-    date&&date.value||
-    NGT500.today(),
-   complete:true,
-   source:'profile'
+ const context=P.getContext();
+ const field=id=>document.getElementById(id);
+ const complete=field('shedComplete')?.checked!==false;
+ const length=field('shedSpiderLength')?.value||'';
+ const measurement=AnimalEngine.spiderMeasurement({
+  bodyLengthMm:length,
+  stage:complete?field('shedSpiderStage')?.value:''
+ });
+ if(length&&!measurement.bodyLengthMm){
+  NGT500.toast('Bitte gib eine gültige Körperlänge ein.','warn');
+  return;
+ }
+
+ const eventDate=date?.value||NGT500.today();
+ const file=field('shedPhoto')?.files?.[0];
+ let photo='';
+ if(file){
+  const button=document.querySelector('[onclick="NGTProfile.addShed()"]');
+  if(button?.disabled)return;
+  if(button)button.disabled=true;
+  try{
+   photo=(await NGTPhotoStorage.prepareEmbeddedFile(file,true)).data;
+  }catch(error){
+   NGT500.toast(error.message,'danger');
+   return;
+  }finally{
+   if(button)button.disabled=false;
   }
- );
+  if(P.getContext()!==context)return;
+ }
+ const result=NGTStore.recordShed(context,{
+  ...measurement,date:eventDate,complete,source:'profile',...(photo?{photo}:{})
+ });
 
  if(result){
   NGTProfile.finishCare('shed',result.event);

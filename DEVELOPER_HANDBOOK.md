@@ -511,6 +511,16 @@ Bestandsansicht liefert die aktuellen Filterwerte. Die Scrollposition liegt
 in der Ausgangsroute und wird auch beim Browser-Zurück wiederhergestellt.
 Die Chronik hebt den gerade gespeicherten Eintrag über seine Ereignis-ID hervor.
 
+Wiederkehrende Aufgaben und Abschlüsse liegen unter `animal.careTasks`
+und `animal.careLogs`. Die Fälligkeit verwendet den letzten Abschluss
+und das Intervall, oder initial den ersten Fälligkeitstag. Spinnen
+verwenden `animal.spiderBaseline` und optionale Messwerte je Häutung.
+Häutungsfotos werden als JPEG bis 48 KiB im Ereignis gespeichert und über
+den bestehenden Snapshot synchronisiert. Die allgemeine Dokumentgröße
+gilt weiterhin. Neue Fütterungen halten ihre tatsächliche Abbuchung als
+`stockQuantity` fest. Eine Korrektur berechnet den Bestandsunterschied vor
+dem Speichern und prüft auf ausreichenden Vorrat.
+
 ### 8.2 Historien
 
 Typische eingebettete Listen:

@@ -4,6 +4,13 @@ Alle relevanten Änderungen an TerraControl werden in dieser Datei dokumentiert.
 
 ## 1.0.4-rc.11
 
+- Aufgaben können fällige Fütterungen als vorausgewählte Sammelrunde öffnen.
+- Pflegeeinträge lassen sich in der Chronik bearbeiten. Mengenänderungen
+  gleichen gespeicherte Futterabbuchungen mit dem Vorrat ab.
+- Eigene wiederkehrende Pflegeaufgaben mit Verlauf ergänzt.
+- Spinnenanlage und Bearbeitung unterstützen Körperlänge und Stadium.
+  Häutungseinträge können Messwerte, Stadium und ein Foto enthalten.
+
 - Ein kontextabhängiger Rückweg im Tierprofil merkt sich den Zustand der
   Tierliste. Neue Pflegeeinträge sind in der Chronik hervorgehoben und
   bieten bei Einstieg über „Aufgaben“ einen direkten Rücksprung.

@@ -252,6 +252,20 @@ function plannedWeights(offset){
   });
 }
 
+function plannedCare(){
+ const today=NGT500.today();
+ return activeAnimals().flatMap(function(row){
+  return AnimalEngine.careTasks(row.a)
+   .filter(task=>task.enabled!==false&&AnimalEngine.nextCareDate(row.a,task)<=today)
+   .map(task=>({
+    animalId:NGTStore.animalId(row.a),
+    name:AnimalEngine.getDisplayName(row.a)||'Unbenannt',
+    type:task.title,
+    care:true
+   }));
+ });
+}
+
 function dueTaskCount(offset){
  let count=0;
 
@@ -433,6 +447,7 @@ window.NGTDashboardData={
  documents:documents,
  plannedFeeds:plannedFeeds,
  plannedWeights:plannedWeights,
+ plannedCare:plannedCare,
  dueTaskCount:dueTaskCount,
  groupRows:groupRows,
  recentActivities:recentActivities,

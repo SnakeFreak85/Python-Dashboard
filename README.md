@@ -158,6 +158,20 @@ wenn das Profil von dort geöffnet wurde. Beim Zurückgehen zur Tierliste
 werden Suche, Filter und Scrollposition wiederhergestellt. Fotos und Verwaltung sind unter
 **Mehr zum Tier** erreichbar. Abgabenachweise findest du im Hauptmenü **Mehr**.
 
+In **Aufgaben** öffnet **Fällige Fütterungen erfassen** die Sammelfütterung
+mit einer Vorauswahl aus der heutigen Fälligkeitslogik. Fällige Tiere ohne
+Standardfutter stehen separat. **Chronik → Bearbeiten** korrigiert Einträge.
+Für ältere Fütterungen ohne Abbuchungsnachweis verlangt eine Mengenänderung
+die ursprüngliche Abbuchungsmenge. **Mehr zum Tier → Pflegeaufgaben**
+verwaltet eigene Intervalle. Der Abstand zur nächsten Fälligkeit zählt
+ab dem tatsächlichen Erledigungsdatum.
+
+Spinnen erhalten in der Tieranlage und Bearbeitung optionale Ausgangswerte
+für Körperlänge in Millimetern und Häutungsstadium. Bei vollständigen
+Häutungen lässt sich ein Vorschlag für numerische Stadien wie FH oder L
+übernehmen. Ohne bekannten Ausgangswert bleiben die dokumentierten Häutungen
+zählbar. Messungen und kleine, komprimierte Fotos zeigt der Verlauf im Profil.
+
 ## Besonderheiten pro Tier
 
 Im Tierprofil steht **Besonderheiten** direkt über **Tier löschen**. Dort

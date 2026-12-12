@@ -16,7 +16,7 @@ function dateLabel(value){
 }
 
 function profileRouteArgs(row){
- const tab=row.type==='Gewicht'?'weights':'feeds';
+ const tab=row.care?'care':row.type==='Gewicht'?'weights':'feeds';
  const target=row.animalId
   ?{animalId:row.animalId,tab}
   :{t:row.t,i:row.i,tab};
@@ -152,7 +152,7 @@ function taskRow(
 
    <div>
     <b>${esc(row.name)}</b>
-    <small>${esc(row.type)}</small>
+    <small ${row.care?'data-tc-i18n-skip':''}>${esc(row.type)}</small>
    </div>
 
    <em>heute</em>
@@ -164,7 +164,8 @@ function taskRow(
 function dueTasks(){
  return [
   ...NGTDashboardData.plannedFeeds(0),
-  ...NGTDashboardData.plannedWeights(0)
+  ...NGTDashboardData.plannedWeights(0),
+  ...NGTDashboardData.plannedCare()
  ];
 }
 
@@ -360,6 +361,8 @@ function render(){
        :''
      }
     </div>
+    ${NGTDashboardData.plannedFeeds(0).length?`<button type="button" class="tc2DueBulk"
+     onclick="NGT500.route('bulkFeed',{due:true})">Fällige Fütterungen erfassen</button>`:''}
 
     ${
      today.length

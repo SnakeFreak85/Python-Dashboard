@@ -503,10 +503,11 @@ function bulkDefaultFood(animal){
  const legacy=String(animal.defaultFeeder||animal.futterStandard||animal.standardFeed||'').trim();
  if(!legacy)return null;
 
- return bulkFoodInventory().find(function(item){
+ const matches=bulkFoodInventory().filter(function(item){
   return FoodInventoryEngine.itemLabel(item)===legacy||
    String(item.label||item.name||'').trim()===legacy;
- })||null;
+ });
+ return matches.length===1?matches[0]:null;
 }
 
 function bulkAnimalLabel(animal){
@@ -523,7 +524,7 @@ function bulkFeedAnimals(){
  });
 }
 
-function bulkFeedRow(row){
+function bulkFeedRow(row,selected){
  const animal=row.a;
  const animalId=NGTStore.animalId(animal);
  const food=bulkDefaultFood(animal);
@@ -533,7 +534,7 @@ function bulkFeedRow(row){
 
  return `<div class="tc2BulkFeedAnimal ${food?'':'is-missing'}" data-animal-id="${esc(animalId)}" data-food-id="${esc(foodId)}">
   <label class="tc2BulkFeedPick">
-   <input type="checkbox" class="tc2BulkFeedCheck" value="${esc(animalId)}" ${food?'':'disabled'} onchange="NGTDashboard.updateBulkFeedSelection()">
+   <input type="checkbox" class="tc2BulkFeedCheck" value="${esc(animalId)}" ${food?(selected?'checked':''):'disabled'} onchange="NGTDashboard.updateBulkFeedSelection()">
    <span><b>${esc(bulkAnimalLabel(animal))}</b><small>${esc(animal.animalGroup||'Unsortiert')}</small></span>
   </label>
   <div class="tc2BulkFeedFood"><b>${esc(foodLabel)}</b>${food?`<small>${stock} ${esc(food.unit||'Stück')} vorhanden</small>`:'<small>Im Tierprofil zuerst ein Standardfutter auswählen.</small>'}</div>
@@ -541,15 +542,19 @@ function bulkFeedRow(row){
  </div>`;
 }
 
-function renderBulkFeed(){
+function renderBulkFeed(args={}){
  const rows=bulkFeedAnimals();
+ const due=args.due?new Set(NGTDashboardData.plannedFeeds(0).map(row=>row.animalId)):new Set();
+ const missing=args.due?rows.filter(row=>due.has(NGTStore.animalId(row.a))&&!bulkDefaultFood(row.a)):[];
+ const available=missing.length?rows.filter(row=>!missing.includes(row)):rows;
 
  return `<section class="tc2PageCard tc2BulkFeedPage">
   <div class="tc2BulkFeedHero"><span>🍽️</span><div><h2>Sammelfütterung</h2><p>Mehrere Tiere mit ihrem hinterlegten Standardfutter erfassen.</p></div></div>
   <div class="tc2BulkFeedNotice">Auch bei „Verweigert“ wird die bereitgestellte Menge vom Futterbestand abgezogen.</div>
   <label class="tc2BulkFeedDate"><span>Datum</span><input id="bulkFeedDate" type="date" value="${NGT500.today()}"></label>
   <div class="tc2BulkFeedToolbar"><b id="bulkFeedSelectionCount">0 Tiere ausgewählt</b><button type="button" onclick="NGTDashboard.toggleAllBulkFeed(true)">Alle mit Standardfutter</button><button type="button" onclick="NGTDashboard.toggleAllBulkFeed(false)">Auswahl aufheben</button></div>
-  <div class="tc2BulkFeedRows">${rows.map(bulkFeedRow).join('')||'<p class="muted">Keine aktiven Tiere vorhanden.</p>'}</div>
+  ${missing.length?`<section class="tc2SubCard"><h3>Fällige Tiere ohne Standardfutter</h3><ul>${missing.map(row=>`<li>${esc(bulkAnimalLabel(row.a))}</li>`).join('')}</ul></section>`:''}
+  <div class="tc2BulkFeedRows">${available.map(row=>bulkFeedRow(row,due.has(NGTStore.animalId(row.a)))).join('')||'<p class="muted">Keine aktiven Tiere vorhanden.</p>'}</div>
   <div class="tc2BulkFeedActions"><button type="button" onclick="NGT500.back()">Abbrechen</button><button type="button" id="bulkFeedSave" disabled onclick="NGTDashboard.saveBulkFeed()">Fütterungen speichern</button></div>
  </section>`;
 }
@@ -630,7 +635,7 @@ async function saveBulkFeed(){
  }
 
  NGT500.toast(result.count+' Fütterung'+(result.count===1?' wurde':'en wurden')+' gespeichert.','success');
- NGT500.route('dashboard',{}, {replace:true,noHistory:true});
+ NGT500.backTo({name:NGT500.current()?.args.due?'smartDashboard':'dashboard',args:{}});
 }
 
 function renderPhotoMigrationCard(){
@@ -781,7 +786,7 @@ NGT500.register(
 
 NGT500.register(
  'bulkFeed',
- {render:renderBulkFeed}
+ {render:renderBulkFeed,afterRender:updateBulkFeedSelection}
 );
 
 if(NGT500.on){

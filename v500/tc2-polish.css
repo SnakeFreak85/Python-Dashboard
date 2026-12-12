@@ -2602,3 +2602,68 @@ html[data-tc-theme="light"] .tc2FoodDemandItem{
  min-height:40px;
  margin:0!important;
 }
+
+#edSpider[hidden]{
+ display:none!important;
+}
+
+.tc2CareForm{
+ display:grid;
+ gap:8px;
+}
+
+.tc2CareForm label{
+ display:grid;
+ gap:4px;
+}
+
+.tc2CareForm label:has(input[type="checkbox"]){
+ display:flex;
+ align-items:center;
+ gap:8px;
+}
+
+.tc2CareHistoryRow{
+ display:flex;
+ flex-wrap:wrap;
+ align-items:center;
+ justify-content:space-between;
+ gap:6px 12px;
+ border-top:1px solid var(--tc-polish-line);
+ padding:8px 0;
+}
+
+.tc2CareHistoryRow small{
+ display:block;
+}
+
+.tc2CareHistoryRow button{
+ width:auto!important;
+ min-height:40px;
+ margin:0!important;
+}
+
+.tc2ShedPhoto{
+ display:block;
+ max-width:110px;
+ max-height:110px;
+ object-fit:cover;
+ border-radius:8px;
+ margin-top:5px;
+}
+
+.tc2SpiderGrowth{
+ padding-inline-start:18px;
+}
+
+.tc2SpiderGrowth li{
+ margin-top:6px;
+}
+
+.tc2SpiderGrowth li span{
+ margin-inline-start:8px;
+}
+
+.tc2SDtasksCard .tc2DueBulk{
+ margin-bottom:10px;
+}

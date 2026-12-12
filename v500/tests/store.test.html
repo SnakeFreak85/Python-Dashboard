@@ -565,6 +565,30 @@ try{
   animalCountBeforeInvalidDelete
  );
 
+ const careAnimal=NGTStore.addAnimal('',{uuid:'care-regression',name:'Pflege-Testtier'});
+ const ref={animalId:NGTStore.animalId(careAnimal)};
+ const today=NGT500.today();
+ const food=NGTStore.saveFoodInventoryItem({id:'care-food',itemName:'Pflege-Testfutter',qty:5});
+ const condition=NGTStore.saveSpecialCondition(ref,{type:'refusal',pauseFeeding:true});
+ const feed=NGTStore.recordFeed(ref,{foodInventoryId:food.id,quantity:1,date:today,deductStock:true});
+ const qty=()=>NGTStore.foodInventory().find(item=>item.id===food.id).qty;
+ equal('Fütterung speichert die tatsächliche Abbuchung',feed.event.stockQuantity,1);
+ record('Korrektur prüft den Vorrat vor der Änderung',
+  !!NGTStore.updateHistoryEntry(ref,'feeds',feed.event.id,{date:today,quantity:8}).error&&qty()===4);
+ const corrected=NGTStore.updateHistoryEntry(ref,'feeds',feed.event.id,{date:today,quantity:2,accepted:false});
+ equal('Mengenkorrektur passt den Bestand um die Differenz an',qty(),3);
+ equal('Mengenkorrektur behält die Ereignis-ID',corrected.event.id,feed.event.id);
+ equal('Verweigerung korrigiert automatisch geschlossene Besonderheit',
+  AnimalEngine.activeSpecialConditions(NGTStore.getAnimalById(ref.animalId))[0]?.id,condition.id);
+
+ const task=NGTStore.saveCareTask(ref,{title:'Wasser auffüllen',firstDue:today,intervalDays:3});
+ record('Fällige Pflegeaufgabe erzeugt einen Abschluss',
+  !!NGTStore.completeCareTask(ref,task.id));
+ equal('Erneuter Klick erzeugt keinen zweiten Abschluss',NGTStore.completeCareTask(ref,task.id),null);
+ equal('Pflegeaufgabe wird nach dem Erledigungsdatum fortgeschrieben',
+  AnimalEngine.nextCareDate(NGTStore.getAnimalById(ref.animalId),task),
+  new Date(Date.parse(today)+3*86400000).toISOString().slice(0,10));
+
 }catch(error){
  record(
   'Testlauf ohne Ausnahme',

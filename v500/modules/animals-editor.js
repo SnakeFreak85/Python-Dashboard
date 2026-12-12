@@ -236,6 +236,8 @@ function editor(t,i,fromHkn){
     </div>
    </div>
 
+   ${NGTCareUI.editorFields(animal)}
+
    <div class="tc2AnimalEditorBlock">
     <h4>Stammdaten</h4>
 
@@ -509,6 +511,8 @@ function save(t,i,animalId){
   standardFeed:feeder,
   note:note
  };
+
+ if(!NGTCareUI.readSpiderBaseline(animal))return;
 
  animal.feeds=animal.feeds||[];
  animal.sheds=animal.sheds||[];

@@ -163,7 +163,7 @@ function profileSections(tab){
 }
 
 function profileHistory(animal){
- const filters={feed:'Fütterung',shed:'Häutung',weight:'Gewicht',health:'Gesundheit'};
+ const filters={feed:'Fütterung',shed:'Häutung',weight:'Gewicht',health:'Gesundheit',care:'Pflegeaufgaben'};
  const requested=P.getContext().kind;
  const kind=Object.hasOwn(filters,requested)?requested:'';
  const events=AnimalEngine.historyEvents(animal,kind?{types:[kind]}:undefined);
@@ -172,7 +172,7 @@ function profileHistory(animal){
  return `<section class="tc2SubCard tc2ProfileChronicle">
   <h3>Chronik</h3>
   ${saved?`<div class="tc2ProfileSaved" role="status">
-   <div><strong>Gerade gespeichert</strong>${NGTUI.list([saved])}</div>
+   <div><strong>Gerade gespeichert</strong>${NGTCareUI.historyRow(saved)}</div>
    ${P.getContext().returnTo?.name==='smartDashboard'
     ?'<button type="button" onclick="NGTProfile.goBack()">Zu den Aufgaben</button>':''}
   </div>`:''}
@@ -183,7 +183,8 @@ function profileHistory(animal){
      `<option value="${key}" ${key===kind?'selected':''}>${label}</option>`).join('')}
    </select>
   </label>
-  ${NGTUI.list(saved?events.filter(row=>row!==saved):events)}
+  ${events.length?(saved?events.filter(row=>row!==saved):events).map(NGTCareUI.historyRow).join(''):
+   '<p class="muted">Keine Einträge.</p>'}
  </section>`;
 }
 
@@ -315,7 +316,7 @@ function render(args){
     ${body(animal)}
    </div>
 
-   <details class="tc2ProfileMore" ${['docs','photos','health','qr','analysis','charts'].includes(tab)?'open':''}>
+   <details class="tc2ProfileMore" ${['docs','photos','health','qr','analysis','charts','care'].includes(tab)?'open':''}>
     <summary>Mehr zum Tier</summary>
     <section class="tc2ProfileActionGrid tc2ProfileMenuList">
      ${P.action(
@@ -338,6 +339,7 @@ function render(args){
       "NGTProfile.setTab('health')"
      )}
 
+     ${P.action('✓','Pflegeaufgaben',"NGTProfile.setTab('care')")}
      ${P.managementActions(animal)}
     </section>
 
@@ -368,6 +370,10 @@ function body(animal){
   return P.passport.docs(animal);
  }
 
+ if(tab==='care'){
+  return NGTCareUI.careSchedule(animal);
+ }
+
  if(tab==='feeds'){
   return (
    P.food.feedForm(animal)+
@@ -377,7 +383,7 @@ function body(animal){
 
  if(tab==='sheds'){
   return (
-   P.history.shedForm()+
+   P.history.shedForm(animal)+
    P.history.shedList(animal)
   );
  }
@@ -434,6 +440,7 @@ function overview(animal){
    ${animal.note?`<dt>Notizen</dt><dd data-tc-i18n-skip>${P.esc(animal.note)}</dd>`:''}
   </dl>
  </section>
+ ${NGTCareUI.spiderOverview(animal)}
  ${cover?`<button type="button" class="tc2ProfileHero" aria-label="Tierfoto öffnen" onclick="NGTProfile.openCoverPhoto()">
   <img class="tc2ProfileHeroImage" src="${P.esc(cover)}" alt="">
  </button>`:''}`;
