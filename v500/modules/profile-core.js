@@ -18,7 +18,7 @@ P.jsArg=function(value){return String(value||'').replace(/\\/g,'\\\\').replace(/
 P.text=function(value){return String(value==null?'':value).trim();};
 P.sexCode=function(value){value=String(value||'').toLowerCase();if(value.includes('weib'))return '0.1';if(value.includes('männ')||value.includes('maenn'))return '1.0';return '0.0';};
 P.scientificName=function(animal){return AnimalEngine.getScientificName(animal)||'-';};
-P.action=function(icon,label,onclick,wide){return '<button class="tc2ProfileAction"'+(wide?' style="grid-column:1/-1"':'')+' onclick="'+onclick+'"><div class="tc2ProfileActionIcon">'+icon+'</div><div class="tc2ProfileActionText">'+P.esc(label)+'</div><div class="tc2ProfileActionArrow">›</div></button>';};
+P.action=function(icon,label,onclick,wide){return '<button class="tc2ProfileAction"'+(wide?' style="grid-column:1/-1"':'')+' onclick="'+onclick+'"><div class="tc2ProfileActionIcon" aria-hidden="true">'+icon+'</div><div class="tc2ProfileActionText">'+P.esc(label)+'</div><div class="tc2ProfileActionArrow" aria-hidden="true">›</div></button>';};
 P.managementActions=function(animal){
  const context=P.state.ctx||{};
  const animalId=
@@ -48,9 +48,18 @@ P.managementActions=function(animal){
 };
 P.row=function(date,label,deleteAction){return '<div class="tc2ListRowFull"><div><b>'+P.esc(date||'-')+'</b><small>'+P.esc(label||'')+'</small></div><button class="danger" onclick="'+deleteAction+'">Löschen</button></div>';};
 
-P.setContext=function(args){const next=args||P.state.ctx||{};const current=P.state.ctx||{};const row=NGTStore.resolveAnimal(next);const resolved=row?{...next,animalId:NGTStore.animalId(row.a),t:row.t,i:row.i}:next;const changed=String(resolved.animalId||'')!==String(current.animalId||'')||(!resolved.animalId&&(String(resolved.t||'')!==String(current.t||'')||Number(resolved.i||0)!==Number(current.i||0)));P.state.ctx=resolved;if(args&&args.tab)P.state.tab=args.tab;else if(changed)P.state.tab='overview';};
+P.setContext=function(args){
+ const next=args||P.state.ctx||{};
+ const row=NGTStore.resolveAnimal(next);
+ P.state.ctx=row?{...next,animalId:NGTStore.animalId(row.a),t:row.t,i:row.i}:next;
+ P.state.tab=next.tab||'overview';
+};
 P.getTab=function(){return P.state.tab;};
-P.setTab=function(tab){const context=P.state.ctx||{};P.state.tab=tab;const args=context.animalId?{animalId:context.animalId,tab:tab}:{t:context.t,i:Number(context.i||0),tab:tab};NGT500.route('profile',args,{replace:true,noHistory:true});};
+P.setTab=function(tab,kind){
+ const context=P.state.ctx||{};
+ const ref=context.animalId?{animalId:context.animalId}:{t:context.t,i:Number(context.i||0)};
+ NGT500.route('profile',{...ref,tab,...(kind?{kind}:{})},{replace:true,noHistory:true});
+};
 P.getContext=function(){return P.state.ctx;};
 
 })();

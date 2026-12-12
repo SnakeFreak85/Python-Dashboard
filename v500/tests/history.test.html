@@ -284,26 +284,28 @@ async function run(){
   const profileRoot=rootFor(profileMarkup);
   const summaryText=
    profileRoot.querySelector(
-    '.tc2InfoRows'
+    '.tc2ProfileCareSummary'
    ).textContent;
 
   record(
    'Profilzusammenfassung verwendet die neueste Fütterung nach Datum',
    summaryText.includes(
-    '2026-07-27 gefressen'
+    win.NGT500.formatDate('2026-07-27')+' · Gefressen'
    )
   );
   record(
    'Profilzusammenfassung verwendet das neueste Gewicht nach Datum',
    summaryText.includes(
-    '980 g am 2026-07-26'
+    '980 g · '+win.NGT500.formatDate('2026-07-26')
    )
   );
   record(
    'Profilchronik verwendet dieselbe formatierte Fütterung',
-   profileRoot.textContent.includes(
-    'Gefressen Ratte 150 g'
-   )
+   win.NGT500.modules.profile.render({
+    animalId:'history-animal',
+    tab:'life',
+    kind:'feed'
+   }).includes('Gefressen Ratte 150 g')
   );
 
   const analysisMarkup=

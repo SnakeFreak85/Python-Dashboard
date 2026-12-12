@@ -121,6 +121,65 @@ function feedingRecommendationCard(
  `;
 }
 
+const careTabs={
+ feeds:{label:'Füttern',icon:'🍽️'},
+ sheds:{label:'Häutung',icon:'🦴'},
+ weights:{label:'Wiegen',icon:'⚖️'}
+};
+
+function careActions(tab){
+ return `<div class="tc2ProfileQuickCare" role="group" aria-label="Pflege erfassen">
+  ${Object.entries(careTabs).map(([key,action])=>`
+   <button type="button" aria-pressed="${tab===key}" onclick="NGTProfile.setTab('${key}')">
+    <span aria-hidden="true">${action.icon}</span><span>${action.label}</span>
+   </button>
+  `).join('')}
+ </div>`;
+}
+
+function activeConditions(animal){
+ const entries=AnimalEngine.activeSpecialConditions(animal);
+ if(!entries.length)return '';
+ const schedule=AnimalEngine.specialFeedingSchedule(animal);
+ const labels=entries.map(function(entry){
+  const label=AnimalEngine.specialConditionLabel(entry);
+  return entry.type==='custom'||!window.TCI18n?label:TCI18n.t(label);
+ });
+ const target=P.esc(JSON.stringify({animalId:NGTStore.animalId(animal)}));
+ return `<button type="button" class="tc2ProfileConditions"
+  onclick="NGT500.route('specialConditions',${target})">
+  <span data-tc-i18n-skip>${P.esc(labels.join(' · '))}</span>
+  ${schedule.retryOn?`<small><span>Nächster Fütterungsversuch</span> · ${P.esc(NGT500.formatDate(schedule.retryOn))}</small>`:
+   schedule.paused?'<small>Erinnerungen ausgesetzt</small>':''}
+  ${NGT500.icon('arrow')}
+ </button>`;
+}
+
+function profileSections(tab){
+ return `<div class="tc2ProfileSections" role="group" aria-label="Profilansicht">
+  <button type="button" aria-pressed="${tab==='overview'}" onclick="NGTProfile.setTab('overview')">Übersicht</button>
+  <button type="button" aria-pressed="${tab==='life'}" onclick="NGTProfile.setTab('life')">Chronik</button>
+ </div>`;
+}
+
+function profileHistory(animal){
+ const filters={feed:'Fütterung',shed:'Häutung',weight:'Gewicht',health:'Gesundheit'};
+ const requested=P.getContext().kind;
+ const kind=Object.hasOwn(filters,requested)?requested:'';
+ const events=AnimalEngine.historyEvents(animal,kind?{types:[kind]}:undefined);
+ return `<section class="tc2SubCard tc2ProfileChronicle">
+  <h3>Chronik</h3>
+  <label><span>Einträge filtern</span>
+   <select onchange="NGTProfile.setTab('life',this.value)">
+    <option value="">Alle Einträge</option>
+    ${Object.entries(filters).map(([key,label])=>
+     `<option value="${key}" ${key===kind?'selected':''}>${label}</option>`).join('')}
+   </select>
+  </label>
+  ${NGTUI.list(events)}
+ </section>`;
+}
+
 function render(args){
  P.photos.closePhotoViewer();
  P.setContext(args);
@@ -145,31 +204,8 @@ function render(args){
    ?'offspring'
    :'animals';
 
- const cover=
-  P.photos.profilePhoto(animal);
-
- const image=
-  P.photos.photoSrc(
-   cover,
-   true
-  );
-
- const healthStatus=
-  P.health.healthStatus(animal);
-
- const latestWeight=
-  P.latest(animal.weights);
-
- const feedInterval=
-  CareRulesEngine.feedInterval(animal);
-
- const feedingRecommendation=
-  window.FeedingRecommendationEngine
-   ?FeedingRecommendationEngine.recommendation(
-    animal,
-    NGTStore.foodInventory()
-   )
-   :null;
+ const tab=P.getTab();
+ const healthStatus=P.health.healthStatus(animal);
 
  const id=
   animal.publicId||
@@ -204,18 +240,7 @@ function render(args){
     }
    )
   `
-   :`
-   NGT500.route(
-    'animals',
-    {
-     group:'${P.jsArg(animal.animalGroup)}',
-     genus:'${P.jsArg(
-      animal.genus||
-      'Ohne Gattung'
-     )}'
-    }
-   )
-  `;
+   :`NGT500.route('animals',${P.esc(JSON.stringify({group:animal.animalGroup||'Unsortiert'}))})`;
 
  return `
   <div
@@ -297,150 +322,60 @@ function render(args){
      :''
    }
 
-   <div
-    class="tc2ProfileHero"
-    ${
-     image
-      ?'onclick="NGTProfile.openCoverPhoto()"'
-      :''
-    }
-   >
-    ${
-     image
-      ?`
-       <img
-        class="tc2ProfileHeroBackdrop"
-        src="${P.esc(image)}"
-        alt=""
-        aria-hidden="true"
-       >
+   ${activeConditions(animal)}
+   ${careActions(tab)}
+   ${profileSections(tab)}
 
-       <img
-        class="tc2ProfileHeroImage"
-        src="${P.esc(image)}"
-        alt="Tierfoto"
-       >
-      `
-      :`
-       <div class="tc2ProfileHeroEmpty">
-        📷
-       </div>
-      `
-    }
-   </div>
-
-   ${
-    !inactive
-     ?feedingRecommendationCard(
-      feedingRecommendation,
-      AnimalEngine.specialFeedingSchedule(animal)
-     )
-     :''
-   }
-
-   <section class="tc2ProfileActionGrid">
-    ${P.action(
-     '✏️',
-     'Bearbeiten',
-     context.animalId
-      ?`NGT500.route('${editRoute}',{editId:'${P.jsArg(context.animalId)}'})`
-      :`NGT500.route('${editRoute}',{edit:${context.i}})`
-    )}
-
-    ${P.action(
-     '🍽️',
-     'Fütterung',
-     "NGTProfile.setTab('feeds')"
-    )}
-
-    ${P.action(
-     '⚖️',
-     'Gewicht',
-     "NGTProfile.setTab('weights')"
-    )}
-
-    ${P.action(
-     '🦴',
-     'Häutung',
-     "NGTProfile.setTab('sheds')"
-    )}
-
-    ${P.action(
-     '📷',
-     'Fotos',
-     "NGTProfile.setTab('photos')"
-    )}
-
-    ${P.action(
-     '📄',
-     'Dokumente',
-     "NGTProfile.setTab('docs')"
-    )}
-
-    ${P.action(
-     '▦',
-     'Tierpass',
-     "NGTProfile.setTab('qr')"
-    )}
-
-    ${P.action(
-     '🩺',
-     'Gesundheit',
-     "NGTProfile.setTab('health')"
-    )}
-
-    ${P.managementActions(animal)}
-   </section>
-
-   <div class="tc2ProfileStats">
-    <div>
-     <small>Gewicht</small>
-
-     <b>
-      ${
-       latestWeight
-        ?P.esc(latestWeight.weight)+' g'
-        :(
-         animal.weight
-          ?P.esc(animal.weight)+' g'
-          :'-'
-        )
-      }
-     </b>
-    </div>
-
-    <div>
-     <small>Alter</small>
-
-     <b>
-      ${P.esc(P.age(animal.birth))}
-     </b>
-    </div>
-
-    <div>
-     <small>Status</small>
-
-     <b>
-      ${P.esc(animal.status==='Bestand'?'Im Bestand':(animal.status||'-'))}
-     </b>
-    </div>
-
-    <div>
-     <small>Intervall</small>
-
-     <b>
-      ${P.esc(
-       feedInterval===null
-        ?'Deaktiviert'
-        :feedInterval+' Tage'
-      )}
-     </b>
-    </div>
-   </div>
-
-   <div class="tc2ProfileBody">
+   <div class="tc2ProfileBody" id="tc2ProfileContent">
     ${body(animal)}
    </div>
+
+   <details class="tc2ProfileMore" ${['docs','photos','health','qr','analysis','charts'].includes(tab)?'open':''}>
+    <summary>Mehr zum Tier</summary>
+    <section class="tc2ProfileActionGrid">
+     ${P.action(
+      '✏️',
+      'Bearbeiten',
+      context.animalId
+       ?`NGT500.route('${editRoute}',{editId:'${P.jsArg(context.animalId)}'})`
+       :`NGT500.route('${editRoute}',{edit:${context.i}})`
+     )}
+
+     ${P.action(
+      '📷',
+      'Fotos',
+      "NGTProfile.setTab('photos')"
+     )}
+
+     ${P.action(
+      '📄',
+      'Dokumente',
+      "NGTProfile.setTab('docs')"
+     )}
+
+     ${P.action(
+      '▦',
+      'Tierpass',
+      "NGTProfile.setTab('qr')"
+     )}
+
+     ${P.action(
+      '🩺',
+      'Gesundheit',
+      "NGTProfile.setTab('health')"
+     )}
+
+     ${P.managementActions(animal)}
+    </section>
+
+   </details>
+
+   ${!inactive?feedingRecommendationCard(
+    window.FeedingRecommendationEngine
+     ?FeedingRecommendationEngine.recommendation(animal,NGTStore.foodInventory())
+     :null,
+    AnimalEngine.specialFeedingSchedule(animal)
+   ):''}
   </div>
  `;
 }
@@ -453,15 +388,7 @@ function body(animal){
  }
 
  if(tab==='life'){
-  return `
-   <div class="tc2SubCard">
-    <h3>Chronik</h3>
-
-    ${NGTUI.list(
-     NGTUI.timeline(animal)
-    )}
-   </div>
-  `;
+  return profileHistory(animal);
  }
 
  if(tab==='docs'){
@@ -513,158 +440,30 @@ function body(animal){
 }
 
 function overview(animal){
- const latestFeed=
-  P.latest(animal.feeds);
-
- const latestWeight=
-  P.latest(animal.weights);
-
- const latestHealth=
-  P.latest(animal.health);
-
- return `
-  <div class="tc2ProfileOverviewGrid">
-   <div>
-    <small>Fotos</small>
-
-    <b>
-     ${
-      P.photos
-       .usablePhotos(animal)
-       .length
-     }
-    </b>
-   </div>
-
-   <div>
-    <small>Fütterungen</small>
-
-    <b>
-     ${(animal.feeds||[]).length}
-    </b>
-   </div>
-
-   <div>
-    <small>Gewichte</small>
-
-    <b>
-     ${(animal.weights||[]).length}
-    </b>
-   </div>
-
-   <div>
-    <small>Gesundheit</small>
-
-    <b>
-     ${(animal.health||[]).length}
-    </b>
-   </div>
-  </div>
-
-  <div class="tc2SubCard">
-   <h3>Zusammenfassung</h3>
-
-   <div class="tc2InfoRows">
-    <div>
-     <b>TerraControl-ID</b>
-
-     <span>
-      ${P.esc(
-       animal.publicId||
-       animal.displayId||
-       '-'
-      )}
-     </span>
-    </div>
-
-    <div>
-     <b>Wissenschaftlich</b>
-
-     <span>
-      ${P.esc(
-       P.sexCode(animal.sex)+
-       ' '+
-       P.scientificName(animal)
-      )}
-     </span>
-    </div>
-
-    <div>
-     <b>Letzte Fütterung</b>
-
-     <span>
-      ${
-       latestFeed
-        ?(
-         P.esc(latestFeed.date)+
-         ' '+
-         (
-          latestFeed.accepted===false
-           ?'verweigert'
-           :'gefressen'
-         )
-        )
-        :'-'
-      }
-     </span>
-    </div>
-
-    <div>
-     <b>Gewicht</b>
-
-     <span>
-      ${
-       latestWeight
-        ?(
-         P.esc(latestWeight.weight)+
-         ' g am '+
-         P.esc(latestWeight.date)
-        )
-        :'-'
-      }
-     </span>
-    </div>
-
-    <div>
-     <b>Gesundheit</b>
-
-     <span>
-      ${
-       latestHealth
-        ?(
-         P.esc(latestHealth.date)+
-         ' '+
-         P.esc(
-          latestHealth.title||
-          latestHealth.type
-         )
-        )
-        :'-'
-      }
-     </span>
-    </div>
-
-    <div>
-     <b>Notizen</b>
-
-     <span>
-      ${P.esc(animal.note||'-')}
-     </span>
-    </div>
-   </div>
-  </div>
-
-  <div class="tc2SubCard">
-   <h3>Chronik</h3>
-
-   ${
-    NGTUI.list(
-     NGTUI.timeline(animal)
-      .slice(0,6)
-    )
-   }
-  </div>
- `;
+ const feed=P.latest(animal.feeds);
+ const shed=P.latest(animal.sheds);
+ const weight=P.latest(animal.weights);
+ const cover=P.photos.photoSrc(P.photos.profilePhoto(animal),true);
+ const date=entry=>entry?NGT500.formatDate(entry.date||entry.d):'';
+ return `<section class="tc2SubCard">
+  <h3>Übersicht</h3>
+  <dl class="tc2ProfileCareSummary">
+   <dt>Letzte Fütterung</dt>
+   <dd>${feed?`${P.esc(date(feed))} · ${P.esc(AnimalEngine.formatFeedEvent(feed))}`:'–'}</dd>
+   <dt>Letzte Häutung</dt>
+   <dd>${shed?P.esc(date(shed)):'–'}</dd>
+   <dt>Gewicht</dt>
+   <dd>${weight?`${P.esc(weight.weight)} g · ${P.esc(date(weight))}`:animal.weight?`${P.esc(animal.weight)} g`:'–'}</dd>
+   <dt>Alter</dt>
+   <dd>${P.esc(P.age(animal.birth))}</dd>
+   <dt>Status</dt>
+   <dd>${P.esc(animal.status==='Bestand'?'Im Bestand':(animal.status||'–'))}</dd>
+   ${animal.note?`<dt>Notizen</dt><dd data-tc-i18n-skip>${P.esc(animal.note)}</dd>`:''}
+  </dl>
+ </section>
+ ${cover?`<button type="button" class="tc2ProfileHero" aria-label="Tierfoto öffnen" onclick="NGTProfile.openCoverPhoto()">
+  <img class="tc2ProfileHeroImage" src="${P.esc(cover)}" alt="">
+ </button>`:''}`;
 }
 
 function analysis(animal){
@@ -748,8 +547,11 @@ function analysis(animal){
  `;
 }
 
-function setTab(tab){
- P.setTab(tab);
+function setTab(tab,kind){
+ P.setTab(tab,kind);
+ if(tab!=='overview'){
+  document.getElementById('tc2ProfileContent')?.scrollIntoView({block:'start'});
+ }
 }
 
 function afterRender(){

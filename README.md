@@ -150,6 +150,12 @@ Futterbedarf und Futterpreisvergleich. Unter **Mehr** stehen Zucht, Nachzuchten,
 Abgabenachweise, Konto, Backup, Einstellungen sowie Hilfe.
 Die Versionsnummer ist in den Einstellungen sichtbar.
 
+Eine Tiergruppe öffnet direkt ihre Tiere. Die Suche sowie die Filter für
+Gattung und Art stehen über der Liste. Im Profil öffnen **Füttern**,
+**Häutung** und **Wiegen** das passende Formular. Nach dem Speichern zeigt
+die gefilterte **Chronik** den Eintrag. Fotos, Dokumente, Tierpass und
+Verwaltung sind unter **Mehr zum Tier** erreichbar.
+
 ## Besonderheiten pro Tier
 
 Im Tierprofil steht **Besonderheiten** direkt über **Tier löschen**. Dort

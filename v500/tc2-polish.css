@@ -2406,3 +2406,123 @@ html[data-tc-theme="light"] .tc2FoodDemandItem{
  min-width:0;
  overflow-wrap:anywhere;
 }
+
+/* Direkte Tierlisten und Pflegeaktionen im Profil */
+
+.tc2StockFilters,
+.tc2ProfileQuickCare,
+.tc2ProfileSections{
+ display:grid;
+ gap:8px;
+}
+
+.tc2StockFilters,
+.tc2ProfileSections{
+ grid-template-columns:repeat(2,minmax(0,1fr));
+}
+
+.tc2StockFilters select,
+.tc2ProfileChronicle select{
+ width:100%;
+ min-width:0;
+ min-height:44px;
+ margin:0;
+}
+
+.tc2ProfileQuickCare{
+ grid-template-columns:repeat(3,minmax(0,1fr));
+}
+
+.tc2ProfileQuickCare button,
+.tc2ProfileSections button{
+ display:flex!important;
+ align-items:center;
+ justify-content:center;
+ gap:4px;
+ min-width:0;
+ min-height:44px;
+ margin:0!important;
+ padding:6px 3px!important;
+ font-size:clamp(11px,3.8vw,15px)!important;
+}
+
+.tc2ProfileQuickCare button{
+ flex-direction:column;
+}
+
+.tc2ProfileQuickCare button[aria-pressed="true"],
+.tc2ProfileSections button[aria-pressed="true"]{
+ background:var(--tc-polish-accent-soft)!important;
+ color:var(--tc-polish-accent-strong)!important;
+ border-color:var(--tc-polish-accent)!important;
+}
+
+.tc2ProfilePage #tc2ProfileContent{
+ scroll-margin-top:12px;
+}
+
+.tc2ProfilePage .tc2ProfileConditions{
+ display:grid;
+ grid-template-columns:minmax(0,1fr) 20px;
+ gap:4px 8px;
+ text-align:left;
+ overflow-wrap:anywhere;
+}
+
+.tc2ProfileConditions small{
+ grid-column:1;
+}
+
+.tc2ProfileConditions svg{
+ grid-column:2;
+ grid-row:1 / span 2;
+ align-self:center;
+}
+
+.tc2ProfileCareSummary{
+ display:grid;
+ grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);
+ gap:8px 12px;
+ margin:0;
+ font-size:14px;
+}
+
+.tc2ProfileCareSummary dt{
+ color:var(--tc-polish-text-soft);
+}
+
+.tc2ProfileCareSummary dd{
+ margin:0;
+ min-width:0;
+ overflow-wrap:anywhere;
+}
+
+.tc2ProfileMore{
+ padding:0 10px 8px;
+ border:1px solid var(--tc-polish-line);
+ border-radius:14px;
+}
+
+.tc2ProfileMore summary{
+ padding:12px 0 4px;
+ font-weight:800;
+ cursor:pointer;
+}
+
+.tc2ProfileMore[open] summary{
+ margin-bottom:8px;
+}
+
+.tc2ProfileChronicle label{
+ display:grid;
+ gap:5px;
+ margin-bottom:10px;
+}
+
+.tc2ProfilePage .tc2ProfileIdentity{
+ padding:10px 12px;
+}
+
+.tc2ProfilePage .tc2ProfilePublicId{
+ margin-bottom:4px;
+}

@@ -500,6 +500,12 @@ Die gemeinsame Fälligkeitslogik berücksichtigt zuerst den frühesten offenen
 Versuchstermin und dann die Aussetzung regulärer Erinnerungen. Der
 Versuchstermin ist unabhängig von der Einstellung des regulären Intervalls.
 
+Die Pflege-Schnellaktionen im Profil öffnen die bestehenden Formulare über
+die Profilroute. Nach erfolgreichem Speichern wechselt das Profil zur Chronik
+mit passendem Ereignisfilter. Die fachlichen Schreiboperationen bleiben im
+Store. Gattungs- und Artfilter in der Bestandsgruppe filtern die bestehenden
+Tierkarten. Gespeicherte Routen mit Gattung werden als Vorauswahl geöffnet.
+
 ### 8.2 Historien
 
 Typische eingebettete Listen:

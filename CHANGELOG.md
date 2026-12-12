@@ -4,6 +4,10 @@ Alle relevanten Änderungen an TerraControl werden in dieser Datei dokumentiert.
 
 ## 1.0.4-rc.11
 
+- Tiergruppen öffnen direkt eine durchsuchbare Tierliste mit Gattungs- und
+  Artfiltern. Das Profil bietet Schnellaktionen für Pflege und eine
+  filterbare Chronik. Weitere Profilfunktionen stehen unter „Mehr zum Tier“.
+
 - Neue Hauptnavigation mit Start, Aufgaben, Bestand, Futter und Mehr. Auf der
   Startseite führen Kacheln direkt in Tiergruppen und zu fälligen Aufgaben.
   Der Bestand bietet eine Suche und einen direkten QR-Zugang.

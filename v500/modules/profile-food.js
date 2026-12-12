@@ -64,13 +64,13 @@ function defaultFoodId(a){
 
  if(!legacy)return '';
 
- const match=normalizedFoodInventory().find(function(item){
+ const matches=normalizedFoodInventory().filter(function(item){
   return foodLabel(item)===legacy||
    P.text(item.label)===legacy||
    P.text(item.name)===legacy;
  });
 
- return match?match.id:'';
+ return matches.length===1?matches[0].id:'';
 }
 
 function foodOptions(a){
@@ -81,7 +81,7 @@ function foodOptions(a){
   return '<option value="">Kein Futterbestand vorhanden</option>';
  }
 
- return items.map(function(item){
+ return (selectedId?'':'<option value="">Futterposition auswählen</option>')+items.map(function(item){
   const selected=
    String(item.id)===String(selectedId);
 
@@ -533,7 +533,7 @@ async function addFeed(){
   return;
  }
 
- P.setTab('feeds');
+ NGTProfile.setTab('life','feed');
 }
 
 P.food={

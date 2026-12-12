@@ -16,6 +16,7 @@ function shedForm(){
 
    <input
     id="shedDate"
+    aria-label="Datum"
     type="date"
     value="${NGT500.today()}"
    >
@@ -34,12 +35,14 @@ function weightForm(){
 
    <input
     id="weightDate"
+    aria-label="Datum"
     type="date"
     value="${NGT500.today()}"
    >
 
    <input
     id="weightValue"
+    aria-label="Gewicht in g"
     type="number"
     min="0"
     step="0.1"
@@ -131,7 +134,7 @@ function addShed(){
  );
 
  if(result){
-  P.setTab('sheds');
+  NGTProfile.setTab('life','shed');
  }
 }
 
@@ -173,7 +176,7 @@ function addWeight(){
  );
 
  if(result){
-  P.setTab('weights');
+  NGTProfile.setTab('life','weight');
  }
 }
 

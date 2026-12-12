@@ -133,6 +133,7 @@ Im selben Änderungsschritt aktualisieren, wenn betroffen:
 ## Git- und PR-Regeln
 
 - Kleine, nachvollziehbare Commits erstellen.
+- Fertige und geprüfte TerraControl-Änderungen direkt committen und auf `origin/main` pushen, sofern der Projektinhaber für die konkrete Aufgabe keinen anderen Zielstand vorgibt.
 - Commit-Nachrichten nach Möglichkeit im Muster `type(scope): summary` schreiben.
 - Keine generierten, temporären oder lokalen Dateien committen.
 - Vor dem Commit den vollständigen Diff prüfen.
