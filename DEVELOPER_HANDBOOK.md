@@ -1037,3 +1037,7 @@ Der Futterpreisadapter umfasst acht Anbieter. Tropic verwendet einen eigenen
 serverseitigen Adapter für Variantentabellen und Ajax-Preise, ohne Ausführung
 von Shop-JavaScript. Kategorie, Shop-Host und Preis-/Mengenvalidierung bleiben
 serverseitig festgelegt; Details stehen in der Futterpreis-Dokumentation.
+
+### Prognose für Spinnenverpaarungen
+
+`v500/modules/breeding.js` berechnet die Prognose aus dem Weibchen im Bestand (oder dessen Projektsnapshot) und den beobachteten Etappen. Für jede Etappe nutzt sie vorrangig eine gültige Vorgabe des Projekts, danach Übergänge aus anderen Projekten derselben Art und schließlich die hinterlegte, verlinkte Referenz. Beobachtete Termine werden als Ausgangspunkt für spätere Etappen verwendet. Auch ein direkter Bezug zum Kokonbau ist möglich, wenn eine Quelle den Austritt dokumentiert, aber kein separates Schlupfdatum angibt. Die Referenzen sind Schätzgrundlagen, deren Aussagekraft pro Etappe ausgewiesen wird. Prognosen werden beim Anzeigen berechnet. Synchronisiert werden weiterhin die Beobachtungen und optionalen Vorgaben im bestehenden Zuchtprojekt.

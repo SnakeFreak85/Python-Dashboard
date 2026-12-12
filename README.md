@@ -21,6 +21,10 @@ Die sichtbare Anwendung wird über `index.html` geöffnet. Diese Startseite verw
 
 Der aktuelle operative Stand und die nächsten Schritte stehen in `PROJECT_HANDOFF.md`. Startseite und Smart Dashboard sind der verbindliche visuelle Maßstab für den kompakten TC2-App-Rahmen aller internen Seiten.
 
+### Spinnenverpaarung
+
+Im Tierprofil unter **Mehr zum Tier → Verpaarung** zeigt TerraControl nach Eingabe des Verpaarungsdatums verfügbare Zeitfenster für Kokonbau, Schlupf und das Verlassen des Kokons. Die Berechnung verwendet Gattung und Art des Weibchens sowie dokumentierte Etappen. Eigene Beobachtungen derselben Art ergänzen den hinterlegten Datenbestand. Für Arten oder Etappen ohne passende Daten bleibt das Zeitfenster offen.
+
 ## Architektur
 
 ```text

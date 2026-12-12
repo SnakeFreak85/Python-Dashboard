@@ -213,21 +213,107 @@ function spiderDates(plan){
  }));
 }
 
-function spiderWindow(date,range){
- if(!date||!range)return '';
- return range.map(days=>{
-  const time=Date.parse(date)+days*86400000;
-  return new Date(time).toISOString().slice(0,10);
- }).map(dateLabel).join(' – ');
+const spiderDay=86400000;
+const spiderVersicolorReport='https://tomsbigspiders.com/tag/c-versicolor-breeding/';
+const spiderBreedingReports='https://fearnottarantulas.com/pages/tarantula-breeding-projects';
+const spiderReference={
+ 'caribena versicolor':{
+  cocoon:{days:[89,153],from:'pairing',url:'https://thetarantulacollective.com/caresheets/caribena-versicolor',label:'Haltungsbericht'},
+  // Hatch had already occurred by the first observed emergence on day 52.
+  hatch:{days:[0,52],from:'cocoon',url:spiderVersicolorReport,label:'Einzelbericht (Schlupf zwischen Kokonbau und Austritt)'},
+  emergence:{days:[52,55],from:'cocoon',url:spiderVersicolorReport,label:'Einzelbericht'}
+ },
+ 'dolichothele diamantinensis':{
+  // Report records only months: September to October, then October to November.
+  cocoon:{days:[1,60],from:'pairing',url:spiderBreedingReports,label:'Zuchtbericht (Monatsangaben)'},
+  hatch:{days:[1,60],from:'cocoon',url:spiderBreedingReports,label:'Zuchtbericht (Monatsangaben)'}
+ },
+ 'psalmopoeus reduncus':{
+  // January 2016 pairing; sac found March 9; hatch had occurred by April 3.
+  cocoon:{days:[38,68],from:'pairing',url:spiderBreedingReports,label:'Einzelbericht (Funddatum)'},
+  hatch:{days:[0,25],from:'cocoon',url:spiderBreedingReports,label:'Einzelbericht (Schlupf bis zur Kontrolle)'}
+ }
+};
+const spiderReferenceAliases={'avicularia versicolor':'caribena versicolor'};
+const spiderExpected={
+ cocoon:'Kokonbau',hatch:'Schlupf',emergence:'Verlassen des Kokons'
+};
+
+function spiderTaxon(animal){
+ const genus=text(animal?.genus).toLowerCase();
+ const species=text(animal?.species).toLowerCase().replace(/\s+/g,' ');
+ if(!genus||!/^[a-z-]+$/.test(species.replace(genus+' ','')))return '';
+ const name=species.startsWith(genus+' ')?species:genus+' '+species;
+ return spiderReferenceAliases[name]||name;
 }
 
-function spiderForecast(plan){
- const dates=spiderDates(plan);
- return [
-  ['Kokon erwartet',dates.cocoon?'':spiderWindow(dates.pairing,plan.spiderTiming?.cocoon)],
-  ['Schlupf erwartet',dates.hatch?'':spiderWindow(dates.cocoon,plan.spiderTiming?.hatch)],
-  ['Verlassen des Kokons erwartet',dates.emergence?'':spiderWindow(dates.hatch,plan.spiderTiming?.emergence)]
- ].filter(row=>row[1]);
+function spiderDateWindow(range){
+ return [...new Set(range)].map(time=>dateLabel(new Date(time).toISOString().slice(0,10))).join(' – ');
+}
+
+function spiderForecast(plan,dates=spiderDates(plan),timing=plan.spiderTiming){
+ const mother=NGTStore.getAnimalById(plan.motherId);
+ const taxon=spiderTaxon(mother||plan.motherSnapshot);
+ const history=taxon?plans().filter(item=>item.id!==plan.id&&item.breedingType==='spider'&&
+  item.status!=='cancelled'&&spiderTaxon(item.motherSnapshot)===taxon).map(spiderDates):[];
+ const windows={};
+ const forecast=[];
+ const lastObserved=spiderSteps.reduce((last,key,index)=>dates[key]?index:last,-1);
+ spiderSteps.forEach((key,index)=>{
+  if(dates[key]){
+   const time=Date.parse(dates[key]);
+   if(Number.isFinite(time))windows[key]={range:[time,time],sources:[]};
+   return;
+  }
+  if(index<=lastObserved)return;
+  const previous=spiderSteps[index-1];
+  const samples=history.map(item=>(Date.parse(item[key])-Date.parse(item[previous]))/spiderDay)
+   .filter(days=>Number.isInteger(days)&&days>=0&&days<=2000);
+  const own=timing?.[key];
+  const validOwn=Array.isArray(own)&&own.length===2&&own.every(days=>Number.isInteger(days)&&days>=0&&days<=2000)&&own[0]<=own[1];
+  const reference=spiderReference[taxon]?.[key];
+  const consecutive=validOwn?{from:previous,days:own,label:'Eigene Vorgabe'}:
+   samples.length?{from:previous,days:[Math.min(...samples),Math.max(...samples)],label:'Eigene Beobachtungen ('+samples.length+')'}:null;
+  const estimate=[consecutive,reference].find(entry=>entry&&windows[entry.from]);
+  if(!estimate){
+   forecast.push({label:spiderExpected[key],window:'',sources:[]});
+   return;
+  }
+  const base=windows[estimate.from];
+  const lower=base.range[0]+estimate.days[0]*spiderDay;
+  const upper=base.range[1]+estimate.days[1]*spiderDay;
+  const latestObservation=windows[spiderSteps[lastObserved]]?.range[0]??lower;
+  const range=[Math.max(lower,latestObservation),upper];
+  if(range[0]>range[1]){
+   forecast.push({label:spiderExpected[key],window:'',sources:[]});
+   return;
+  }
+  const sources=[...base.sources,estimate];
+  windows[key]={range,sources};
+  forecast.push({label:spiderExpected[key],window:spiderDateWindow(range),sources});
+ });
+ return {taxon,forecast};
+}
+
+function spiderForecastMarkup(plan,dates,timing){
+ const {taxon,forecast}=spiderForecast(plan,dates,timing);
+ if(!dates.pairing)return '<p class="muted">Trage das Verpaarungsdatum ein.</p>';
+ return `${taxon?`<p><i>${esc(taxon[0].toUpperCase()+taxon.slice(1))}</i></p>`:
+  '<p class="muted">Für artspezifische Richtwerte bitte Gattung und Art beim Tier hinterlegen.</p>'}
+  ${forecast.map(({label,window,sources})=>`<p><strong>${label}</strong> · ${window?esc(window):'Kein Zeitfenster verfügbar'}
+   ${sources.length?`<br><small>${sources.map(({url,label})=>url?
+    `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(label)}</a>`:esc(label)).join(' · ')}</small>`:''}</p>`).join('')}
+  ${forecast.some(row=>row.window)?'<p class="muted">Die Zeitfenster sind Richtwerte. Beobachtete Termine werden für die weitere Berechnung übernommen.</p>':''}`;
+}
+
+function previewSpider(motherId,id){
+ const dates=Object.fromEntries(spiderSteps.map(key=>[key,value('spiderDate-'+key)]));
+ const timing=Object.fromEntries(spiderSteps.slice(1).map(key=>{
+  const min=value('spider-'+key+'-min');
+  const max=value('spider-'+key+'-max');
+  return [key,min!==''&&max!==''?[Number(min),Number(max)]:null];
+ }));
+ document.getElementById('spiderForecast').innerHTML=spiderForecastMarkup(planById(id)||{motherId},dates,timing);
 }
 
 function spiderProjects(animalId){
@@ -250,11 +336,11 @@ function spiderProfile(animal){
   .find(item=>!['completed','cancelled','archived'].includes(item.status));
  if(!project)return '';
  const args=esc(JSON.stringify({id:project.id}));
- const forecast=spiderForecast(project);
+ const forecast=spiderForecast(project).forecast.find(row=>row.window);
  return `<button type="button" class="tc2ProfileConditions"
   onclick="NGT500.route('breeding',${args})">
    <span>${spiderStatus(project)}</span>
-   ${forecast.length?`<small><span>${forecast[0][0]}</span> · ${esc(forecast[0][1])}</small>`:''}
+   ${forecast?`<small><span>${forecast.label}</span> · ${esc(forecast.window)}</small>`:''}
    ${NGT500.icon('arrow')}
   </button>`;
 }
@@ -272,13 +358,7 @@ function spiderRange(key,label,plan){
 function newSpiderForm(animalId){
  const mother=NGTStore.getAnimalById(animalId);
  if(!NGTCareUI.spider(mother)||sexKind(mother.sex)==='male')return renderOverview({});
- const previous=plans().filter(plan=>{
-  const snapshot=plan.motherSnapshot;
-  return plan.breedingType==='spider'&&Object.keys(plan.spiderTiming||{}).length&&
-   (plan.motherId===animalId||
-    (mother.genus&&mother.species&&snapshot?.genus===mother.genus&&snapshot?.species===mother.species));
- }).sort((a,b)=>text(b.updatedAt).localeCompare(text(a.updatedAt)))[0];
- return spiderForm({motherId:animalId,spiderTiming:previous?.spiderTiming});
+ return spiderForm({motherId:animalId});
 }
 
 function spiderProjectList(animalId){
@@ -294,7 +374,7 @@ function spiderProjectList(animalId){
 
 function spiderForm(plan){
  const dates=spiderDates(plan);
- const forecast=spiderForecast(plan);
+ if(!plan.id)dates.pairing=NGT500.today();
  const routeArgs=esc(JSON.stringify([plan.motherId,plan.id||'']));
  const hatch=plan.events?.find(event=>event.type==='hatch');
  const emergence=plan.events?.find(event=>event.type==='emergence');
@@ -307,28 +387,27 @@ function spiderForm(plan){
    <label><span>Männchen aus dem Bestand</span><select id="spiderFather">${parentOptions('father',plan.fatherId,true)}</select></label>
    <label><span>Externes Männchen (optional)</span><input id="spiderFatherExternal" value="${esc(plan.fatherExternal||'')}"></label>
   </div></div>
-  <div class="tc2AnimalEditorBlock">
+  <div class="tc2AnimalEditorBlock" onchange="NGTBreeding.previewSpider(...${routeArgs})">
    <h3>Beobachtete Etappen</h3>
    <div class="tc2AnimalFields">
     ${spiderSteps.map(key=>`<label><span>${spiderLabels[key]}</span>
-     <input id="spiderDate-${key}" type="date" max="${NGT500.today()}" value="${esc(dates[key]||(key==='pairing'&&!plan.id?NGT500.today():''))}">
+     <input id="spiderDate-${key}" type="date" max="${NGT500.today()}" value="${esc(dates[key])}">
     </label>`).join('')}
     <label><span>Jungtiere beim Schlupf</span><input id="spiderHatchCount" type="number" min="1" step="1" value="${esc(hatch?.count||'')}"></label>
     <label><span>Jungtiere beim Verlassen des Kokons</span><input id="spiderEmergenceCount" type="number" min="1" step="1" value="${esc(emergence?.count||'')}"></label>
    </div>
   </div>
-  <details class="tc2AnimalEditorBlock" ${plan.id?'':'open'}>
-   <summary>Zeitfenster hinterlegen</summary>
-   <p class="muted">Trage bei Bedarf Erfahrungswerte für diese Art als Tage ein. Die App berechnet Zeitfenster aus den tatsächlich beobachteten Daten.</p>
+  <section class="tc2SubCard">
+   <h3>Erwartete Zeitfenster</h3>
+   <div id="spiderForecast" aria-live="polite">${spiderForecastMarkup(plan,dates,plan.spiderTiming)}</div>
+  </section>
+  <details class="tc2AnimalEditorBlock" onchange="NGTBreeding.previewSpider(...${routeArgs})">
+   <summary>Eigene Richtwerte (optional)</summary>
+   <p class="muted">Mit eigenen Tageswerten kannst du die Prognose für diese Verpaarung anpassen.</p>
    ${spiderRange('cocoon','Verpaarung bis Kokonbau',plan)}
    ${spiderRange('hatch','Kokonbau bis Schlupf',plan)}
    ${spiderRange('emergence','Schlupf bis Verlassen des Kokons',plan)}
   </details>
-  <section class="tc2SubCard">
-   <h3>Erwartete Zeitfenster</h3>
-   ${forecast.length?forecast.map(([label,window])=>`<p><strong>${label}</strong> · ${esc(window)}</p>`).join(''):
-    '<p class="muted">Sobald ein passendes Zeitfenster und sein Bezugsdatum vorliegen, erscheint hier die Prognose.</p>'}
-  </section>
   <button type="button" onclick="NGTBreeding.saveSpider(...${routeArgs})">Verpaarung speichern</button>
   ${plan.id?`<section class="tc2BreedingSection">
    <div class="tc2BreedingSectionHead"><h3>Nachzuchten</h3>
@@ -1004,6 +1083,7 @@ function linkOffspring(planId,animalId){
 window.NGTBreeding={
  render:render,
  saveSpider:saveSpider,
+ previewSpider:previewSpider,
  spiderProfile:spiderProfile,
  savePlan:savePlan,
  updateStatus:updateStatus,
