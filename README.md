@@ -153,8 +153,8 @@ Die Versionsnummer ist in den Einstellungen sichtbar.
 Eine Tiergruppe öffnet direkt ihre Tiere. Die Suche sowie die Filter für
 Gattung und Art stehen über der Liste. Im Profil öffnen **Füttern**,
 **Häutung** und **Wiegen** das passende Formular. Nach dem Speichern zeigt
-die gefilterte **Chronik** den Eintrag. Fotos, Dokumente, Tierpass und
-Verwaltung sind unter **Mehr zum Tier** erreichbar.
+die gefilterte **Chronik** den Eintrag. Fotos und Verwaltung sind unter
+**Mehr zum Tier** erreichbar. Abgabenachweise findest du im Hauptmenü **Mehr**.
 
 ## Besonderheiten pro Tier
 

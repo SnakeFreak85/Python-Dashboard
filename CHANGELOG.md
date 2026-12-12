@@ -4,6 +4,8 @@ Alle relevanten Änderungen an TerraControl werden in dieser Datei dokumentiert.
 
 ## 1.0.4-rc.11
 
+- Die Buttons „Dokumente“ und „Tierpass“ aus „Mehr zum Tier“ entfernt.
+
 - Tiergruppen öffnen direkt eine durchsuchbare Tierliste mit Gattungs- und
   Artfiltern. Das Profil bietet Schnellaktionen für Pflege und eine
   filterbare Chronik. Weitere Profilfunktionen stehen unter „Mehr zum Tier“.

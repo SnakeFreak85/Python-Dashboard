@@ -74,6 +74,12 @@ frame.addEventListener('load',async function(){
 
   app.route('profile',ref);
   const management=Array.from(doc.querySelectorAll('.tc2ProfileActionGrid button'));
+  check('Mehr zum Tier zeigt keine Buttons für Dokumente oder Tierpass',
+   !management.some(item=>['Dokumente','Tierpass'].includes(
+    item.querySelector('.tc2ProfileActionText')?.textContent.trim()
+   )));
+  check('Abgabenachweise bleiben über das Hauptmenü erreichbar',
+   app.modules.more.render().includes('href="./abgabe.html"'));
   const button=management.find(item=>item.onclick?.toString().includes('specialConditions'));
   check('Vollbreiter Button steht unmittelbar über Tier löschen',
    button?.style.gridColumn==='1 / -1'&&button.nextElementSibling?.classList.contains('danger'));

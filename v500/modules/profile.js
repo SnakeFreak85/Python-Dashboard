@@ -348,18 +348,6 @@ function render(args){
      )}
 
      ${P.action(
-      '📄',
-      'Dokumente',
-      "NGTProfile.setTab('docs')"
-     )}
-
-     ${P.action(
-      '▦',
-      'Tierpass',
-      "NGTProfile.setTab('qr')"
-     )}
-
-     ${P.action(
       '🩺',
       'Gesundheit',
       "NGTProfile.setTab('health')"
