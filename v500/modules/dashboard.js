@@ -526,7 +526,7 @@ function navigationCard(
 }
 
 function quickAction(
- icon,
+ iconPath,
  title,
  action
 ){
@@ -536,7 +536,12 @@ function quickAction(
    class="tc21StartQuick"
    onclick="${action}"
   >
-   <span>${icon}</span>
+   <span aria-hidden="true">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+     stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+     <path d="${iconPath}"/>
+    </svg>
+   </span>
    <b>${esc(title)}</b>
   </button>
  `;
@@ -781,16 +786,10 @@ function render(){
       Hallo${name?' '+esc(name):''} 👋
      </h2>
 
-     <p>
-      ${stockCount+offspringCount}
-      Tiere ·
-      ${tasks}
-      ${
-       tasks===1
-        ?'Aufgabe'
-        :'Aufgaben'
-      }
-      fällig
+     <p class="tc21WelcomeSummary">
+      <span>${stockCount+offspringCount} Tiere</span>
+      <span aria-hidden="true">·</span>
+      <strong>${tasks} ${tasks===1?'fällige Aufgabe':'fällige Aufgaben'}</strong>
      </p>
     </div>
 
@@ -838,25 +837,25 @@ function render(){
 
     <div class="tc21StartQuickGrid">
      ${quickAction(
-      '＋',
+      'M12 5v14M5 12h14',
       'Tier',
       'NGTDashboard.manualAnimal()'
      )}
 
      ${quickAction(
-      '🥚',
+      'M12 3C8.5 3 5 9.5 5 14a7 7 0 1 0 14 0c0-4.5-3.5-11-7-11Z',
       'Nachzucht',
       'NGTDashboard.manualOffspring()'
      )}
 
      ${quickAction(
-      'ϟ',
+      'm13 2-9 12h7l-1 8 10-12h-7l1-8Z',
       'Schnelleingabe',
       "NGT500.route('assistant')"
      )}
 
      ${quickAction(
-      '🍽️',
+      'M3 3v6a3 3 0 0 0 6 0V3M6 3v18M17 3c-3 2-4 5-4 9h4m0-9v18',
       'Sammelfütterung',
       "NGT500.route('bulkFeed')"
      )}

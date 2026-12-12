@@ -4,6 +4,8 @@ Alle relevanten Änderungen an TerraControl werden in dieser Datei dokumentiert.
 
 ## 1.0.4-rc.11
 
+- Startseite mit kompakterer Begrüßung, flachen Kennzahlen und besser lesbaren Schnellaktionen überarbeitet.
+
 - Der Abgabenachweis kennzeichnet jeden Eintrag der Pflegehistorie mit Kategorie und Datum, auch auf PDF-Folgeseiten. Die Abschnittsüberschriften haben in der mobilen Vorschau einen dunklen Text auf hellem Grund.
 
 - Tierbezogene Besonderheiten mit mehreren aktiven Einträgen, individuellen

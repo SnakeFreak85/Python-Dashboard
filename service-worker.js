@@ -1,6 +1,6 @@
 const TC_VERSION='1.0.4-rc.11';
 const TC_CACHE=
- 'terracontrol-'+TC_VERSION+'-breeding-4-genetics-5-bulk-actions-1-household-1-i18n-7-announcements-i18n-1-offspring-stock-1-food-planning-2-feeder-prices-4-special-conditions-1';
+ 'terracontrol-'+TC_VERSION+'-breeding-4-genetics-5-bulk-actions-1-household-1-i18n-7-announcements-i18n-1-offspring-stock-1-food-planning-2-feeder-prices-4-special-conditions-1-start-2';
 const SPECIAL_CONDITIONS_QUERY='&sc=1';
 const VERSION_QUERY='?v='+TC_VERSION;
 const LIGHT_THEME_QUERY=
@@ -20,7 +20,7 @@ const PROFILE_MODULE_QUERY=
  '&r=animal-archive-2-profile-recommendation-1';
 const TC2_POLISH_QUERY=
  VERSION_QUERY+
- '&r=tc2-polish-2-breeding-4-genetics-5-bulk-actions-1-household-1-offspring-stock-1-food-planning-1&r2=feeder-buttons-1';
+ '&r=tc2-polish-2-breeding-4-genetics-5-bulk-actions-1-household-1-offspring-stock-1-food-planning-1&r2=feeder-buttons-1&start=2';
 const BREEDING_QUERY=
  VERSION_QUERY+
  '&r=breeding-4-genetics-5';
@@ -53,7 +53,7 @@ const DASHBOARD_FOOD_PLANNING_QUERY=
  '&r=breeding-4-genetics-5-food-planning-2';
 const START_FOOD_PLANNING_QUERY=
  VERSION_QUERY+
- '&r=bulk-actions-1-food-planning-2-feeder-prices-4';
+ '&r=bulk-actions-1-food-planning-2-feeder-prices-4&start=2';
 
 const APP_SHELL=[
  './',

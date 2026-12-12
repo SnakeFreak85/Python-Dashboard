@@ -179,21 +179,25 @@ html[data-tc-theme="light"] .tc2Menu{
  color:var(--tc-polish-accent)!important;
 }
 
-/* Startseite — bestehende Reihenfolge bleibt erhalten */
+/* Startseite */
 
 .tc21Start{
- gap:13px!important;
+ gap:11px!important;
+}
+
+.tc21Start>.tc2AppTop{
+ margin-bottom:2px!important;
 }
 
 .tc21Welcome{
- min-height:94px!important;
- padding:17px 18px!important;
+ min-height:76px!important;
+ padding:10px 15px!important;
  border-radius:18px!important;
  background:
   radial-gradient(circle at 91% 65%,rgba(145,239,73,.13),transparent 31%),
   linear-gradient(145deg,#092233,#051521)!important;
- border:1px solid rgba(90,158,199,.40)!important;
- box-shadow:0 12px 30px rgba(0,0,0,.25),inset 0 1px rgba(255,255,255,.025)!important;
+ border:0!important;
+ box-shadow:none!important;
 }
 
 .tc21Welcome h2{
@@ -205,7 +209,17 @@ html[data-tc-theme="light"] .tc2Menu{
  color:var(--tc-polish-muted)!important;
 }
 
-.tc21StartStat,
+.tc21Welcome .tc21WelcomeSummary{
+ display:flex;
+ flex-wrap:wrap;
+ column-gap:6px;
+ margin-top:5px;
+}
+
+.tc21WelcomeSummary strong{
+ color:#d5f7bb;
+}
+
 .tc21StartQuick,
 .tc21StartNavCard{
  color:var(--tc-polish-text)!important;
@@ -214,8 +228,17 @@ html[data-tc-theme="light"] .tc2Menu{
  box-shadow:0 8px 20px rgba(0,0,0,.24),inset 0 1px rgba(255,255,255,.025)!important;
 }
 
-.tc21StartStat{
- border-radius:15px!important;
+:root .tc21Start .tc21StartStat{
+ color:var(--tc-polish-text)!important;
+ border:0!important;
+ background:var(--tc-polish-surface)!important;
+ box-shadow:none!important;
+ border-radius:12px!important;
+}
+
+:root .tc21Start .tc21StartStat>small{
+ font-size:9px;
+ white-space:normal;
 }
 
 .tc21StartStat>span,
@@ -233,6 +256,8 @@ html[data-tc-theme="light"] .tc2Menu{
 
 .tc21StartQuick{
  min-height:76px!important;
+ gap:3px!important;
+ padding:8px 6px!important;
  border-radius:16px!important;
 }
 
@@ -698,7 +723,14 @@ html[data-tc-theme="light"] .tc2Menu{
 
 .tc21StartQuick>b{
  color:var(--tc-polish-text)!important;
- font-size:10px!important;
+ font-size:12px!important;
+ white-space:normal;
+}
+
+.tc21StartQuick>span svg{
+ display:block;
+ width:21px;
+ height:21px;
 }
 
 .tc21StartNavList{
@@ -1018,7 +1050,6 @@ html[data-tc-theme="light"] .tc2SDtop p{
  color:#b7c4cd!important;
 }
 
-html[data-tc-theme="light"] .tc21StartStat,
 html[data-tc-theme="light"] .tc21StartQuick,
 html[data-tc-theme="light"] .tc21StartNavCard,
 html[data-tc-theme="light"] .tc2PageCard,
