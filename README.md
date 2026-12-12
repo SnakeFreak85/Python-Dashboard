@@ -174,6 +174,13 @@ Häutungen lässt sich ein Vorschlag für numerische Stadien wie FH oder L
 übernehmen. Ohne bekannten Ausgangswert bleiben die dokumentierten Häutungen
 zählbar. Messungen und kleine, komprimierte Fotos zeigt der Verlauf im Profil.
 
+Bei Spinnen öffnet **Mehr zum Tier → Verpaarung** die Zuchtplanung mit
+vorausgewähltem Weibchen. Ein Männchen ist optional. Kokonbau, Schlupf und
+Verlassen des Kokons werden getrennt dokumentiert. Hinterlegte Tagesbereiche
+ergeben Zeitfenster ab dem jeweils beobachteten Datum. Für eine spätere
+Verpaarung derselben Spinne oder Art werden bereits erfasste Bereiche
+vorausgefüllt. Nachzuchten lassen sich aus dem Projekt anlegen.
+
 ## Besonderheiten pro Tier
 
 Im Tierprofil steht **Besonderheiten** direkt über **Tier löschen**. Dort

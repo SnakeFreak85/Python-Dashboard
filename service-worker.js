@@ -1,6 +1,6 @@
 const TC_VERSION='1.0.4-rc.11';
 const TC_CACHE=
- 'terracontrol-'+TC_VERSION+'-breeding-4-genetics-5-bulk-actions-1-household-1-i18n-7-announcements-i18n-1-offspring-stock-1-food-planning-2-feeder-prices-4-special-conditions-1-start-2-navigation-1-profile-care-1-menu-1-return-1-careplus-1-phase-1';
+ 'terracontrol-'+TC_VERSION+'-breeding-4-genetics-5-bulk-actions-1-household-1-i18n-7-announcements-i18n-1-offspring-stock-1-food-planning-2-feeder-prices-4-special-conditions-1-start-2-navigation-1-profile-care-1-menu-1-return-1-careplus-1-phase-1-spiderbreed-1';
 const CARE_PLUS_QUERY='&careplus=1';
 const PROFILE_RETURN_QUERY='&return=1';
 const PROFILE_CARE_QUERY='&care=1';
@@ -136,7 +136,7 @@ const APP_SHELL=[
  './v500/modules/offspring-core.js'+ANIMAL_ARCHIVE_QUERY,
  './v500/modules/offspring-editor.js'+OFFSPRING_BREEDING_QUERY+CARE_PLUS_QUERY,
  './v500/modules/offspring.js'+OFFSPRING_BREEDING_QUERY,
- './v500/modules/breeding.js'+BREEDING_QUERY,
+ './v500/modules/breeding.js'+BREEDING_QUERY+'&spiderbreed=1',
 
  './v500/modules/profile-core.js'+ANIMAL_ARCHIVE_QUERY+SPECIAL_CONDITIONS_QUERY+PROFILE_CARE_QUERY+PROFILE_RETURN_QUERY,
  './v500/modules/profile-history.js'+VERSION_QUERY+PROFILE_CARE_QUERY+PROFILE_RETURN_QUERY+CARE_PLUS_QUERY+'&phase=1',
@@ -145,7 +145,7 @@ const APP_SHELL=[
  './v500/modules/profile-passport.js'+VERSION_QUERY,
  './v500/modules/profile-photos.js'+VERSION_QUERY,
  './v500/modules/profile-special.js'+VERSION_QUERY+SPECIAL_CONDITIONS_QUERY,
- './v500/modules/profile.js'+PROFILE_MODULE_QUERY+SPECIAL_CONDITIONS_QUERY+PROFILE_CARE_QUERY+'&pm=1'+PROFILE_RETURN_QUERY+CARE_PLUS_QUERY,
+ './v500/modules/profile.js'+PROFILE_MODULE_QUERY+SPECIAL_CONDITIONS_QUERY+PROFILE_CARE_QUERY+'&pm=1'+PROFILE_RETURN_QUERY+CARE_PLUS_QUERY+'&spiderbreed=1',
 
  './v500/feeder-price-service.js'+VERSION_QUERY+'&r=feeder-prices-4',
  './v500/modules/feeder-prices.js'+VERSION_QUERY+'&r=feeder-prices-4',

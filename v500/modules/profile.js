@@ -309,6 +309,7 @@ function render(args){
    }
 
    ${activeConditions(animal)}
+   ${NGTBreeding.spiderProfile(animal)}
    ${careActions(tab)}
    ${profileSections(tab)}
 
@@ -340,6 +341,10 @@ function render(args){
      )}
 
      ${P.action('✓','Pflegeaufgaben',"NGTProfile.setTab('care')")}
+     ${NGTCareUI.spider(animal)&&!inactive&&!/männ|maenn|^male$/i.test(animal.sex||'')
+      ?P.action('⚭','Verpaarung',
+       `NGT500.route('breeding',${P.esc(JSON.stringify({spiderProjects:NGTStore.animalId(animal)}))})`)
+      :''}
      ${P.managementActions(animal)}
     </section>
 
