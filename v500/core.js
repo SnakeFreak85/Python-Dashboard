@@ -365,7 +365,7 @@ function routeLabel(name){
 
 function shouldShowBack(name,args){
  if(name==='animals')return !!(args.group||args.status||args.create||args.hkn||args.edit!==undefined||args.editId);
- return !['dashboard','smartDashboard','more'].includes(name);
+ return !['dashboard','smartDashboard','more','profile'].includes(name);
 }
 
 const iconPaths={
@@ -450,6 +450,24 @@ function primaryNavigation(name){
  </nav>`;
 }
 
+function rememberProfileOrigin(previous){
+ if(!previous||!['animals','offspring','smartDashboard'].includes(previous.name)){
+  return null;
+ }
+
+ const capture=modules[previous.name]?.captureProfileOrigin;
+ const viewState=capture?capture():{};
+ if(viewState===null)return null;
+
+ const origin={
+  ...previous,
+  args:{...previous.args,...viewState,scrollTop:window.scrollY}
+ };
+ saveStoredRoute(origin);
+ syncBrowserRoute(origin,previous,{replace:true});
+ return origin;
+}
+
 function renderRoute(record,options){
  const normalized=normalizeRoute(record);
 
@@ -478,9 +496,17 @@ function renderRoute(record,options){
   return false;
  }
 
- const previous=currentRoute
+ let previous=currentRoute
   ?normalizeRoute(currentRoute)
   :null;
+
+ if(normalized.name==='profile'&&!opts.fromBrowserHistory&&!opts.replace&&!opts.noHistory){
+  const origin=rememberProfileOrigin(previous);
+  if(origin){
+   previous=origin;
+   normalized.args.returnTo=origin;
+  }
+ }
 
  if(
   previous&&
@@ -561,9 +587,9 @@ function renderRoute(record,options){
  );
 
  window.scrollTo({
-  top:0,
+  top:Number.isFinite(normalized.args.scrollTop)?Math.max(0,normalized.args.scrollTop):0,
   left:0,
-  behavior:'auto'
+  behavior:'instant'
  });
 
  return true;
@@ -662,6 +688,16 @@ function back(){
    }
   };
  }
+}
+
+function backTo(record){
+ const stack=loadStack();
+ if(sameRoute(stack[stack.length-1],record)){
+  back();
+  return;
+ }
+
+ route(record.name,record.args,{replace:true,noHistory:true});
 }
 
 function restoreRoute(){
@@ -1061,6 +1097,7 @@ window.NGT500={
  register:register,
  route:route,
  back:back,
+ backTo:backTo,
  restoreRoute:restoreRoute,
  resetNavigation:resetNavigation,
  clearHistory:clearHistory,

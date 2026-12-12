@@ -81,8 +81,9 @@ frame.addEventListener('load',async function(){
   check('Abgabenachweise bleiben über das Hauptmenü erreichbar',
    app.modules.more.render().includes('href="./abgabe.html"'));
   const button=management.find(item=>item.onclick?.toString().includes('specialConditions'));
-  check('Vollbreiter Button steht unmittelbar über Tier löschen',
-   button?.style.gridColumn==='1 / -1'&&button.nextElementSibling?.classList.contains('danger'));
+  check('Besonderheiten bleibt direkt über der getrennten Löschaktion erreichbar',
+   !!button&&button.nextElementSibling?.classList.contains('tc2ProfileDelete')&&
+   button.nextElementSibling?.classList.contains('danger'));
   button.click();
 
   const form=()=>doc.querySelector('#specialConditionForm');

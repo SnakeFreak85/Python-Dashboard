@@ -245,6 +245,33 @@ async function run(){
   record('Leere Suche zeigt die Bestandsgruppen wieder',
    !win.document.querySelector('.tc2StockFolders').hidden);
 
+  win.NGT500.route('animals',{group:'Pythons',genus:'Python'});
+  const groupSearch=win.document.querySelector('.tc2StockSearch input');
+  const speciesFilter=win.document.querySelector('.tc2StockFilters [name="species"]');
+  groupSearch.value='luna';
+  speciesFilter.value='regius';
+  groupSearch.dispatchEvent(new win.Event('input',{bubbles:true}));
+  win.document.querySelector('.tc2StockSearchResults .tc2TaxAnimal').click();
+  record('Tierprofil zeigt nur den passenden Rückweg zur Gruppe',
+   !win.document.querySelector('.tc2GlobalBackButton')&&
+   win.document.querySelector('.tc2ProfileTopBack').textContent.includes('Zur Tiergruppe'));
+
+  const returned=new Promise(function(resolve){
+   const timeout=setTimeout(resolve,1500);
+   win.addEventListener('popstate',function(){
+    clearTimeout(timeout);
+    resolve();
+   },{once:true});
+  });
+  win.document.querySelector('.tc2ProfileTopBack').click();
+  await returned;
+  equal('Zurück stellt die Tiersuche wieder her',
+   win.document.querySelector('.tc2StockSearch input')?.value,'luna');
+  equal('Zurück stellt die Gattung wieder her',
+   win.document.querySelector('.tc2StockFilters [name="genus"]')?.value,'Python');
+  equal('Zurück stellt die Art wieder her',
+   win.document.querySelector('.tc2StockFilters [name="species"]')?.value,'regius');
+
   win.NGT500.route('animals',{view:'archive'});
 
   const archiveText=win.document.getElementById('app').textContent;

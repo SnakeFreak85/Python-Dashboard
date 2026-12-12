@@ -18,34 +18,50 @@ P.jsArg=function(value){return String(value||'').replace(/\\/g,'\\\\').replace(/
 P.text=function(value){return String(value==null?'':value).trim();};
 P.sexCode=function(value){value=String(value||'').toLowerCase();if(value.includes('weib'))return '0.1';if(value.includes('männ')||value.includes('maenn'))return '1.0';return '0.0';};
 P.scientificName=function(animal){return AnimalEngine.getScientificName(animal)||'-';};
-P.action=function(icon,label,onclick,wide){return '<button class="tc2ProfileAction"'+(wide?' style="grid-column:1/-1"':'')+' onclick="'+onclick+'"><div class="tc2ProfileActionIcon" aria-hidden="true">'+icon+'</div><div class="tc2ProfileActionText">'+P.esc(label)+'</div><div class="tc2ProfileActionArrow" aria-hidden="true">›</div></button>';};
+P.action=function(icon,label,onclick,className=''){
+ return `<button type="button" class="tc2ProfileAction ${className}" onclick="${onclick}">
+  <span class="tc2ProfileActionIcon" aria-hidden="true">${icon}</span>
+  <span class="tc2ProfileActionText">${P.esc(label)}</span>
+  ${NGT500.icon('arrow')}
+ </button>`;
+};
+
 P.managementActions=function(animal){
- const context=P.state.ctx||{};
- const animalId=
-  context.animalId||
-  NGTStore.animalId(animal);
- const removeAction=animalId
-  ?"NGTAnimals.removeById('"+P.jsArg(animalId)+"')"
-  :"NGTAnimals.remove('"+P.jsArg(context.t)+"',"+Number(context.i||0)+")";
- const inactive=!AnimalEngine.isActiveAnimal(animal);
- const offspring=AnimalEngine.isOffspringAnimal(animal);
- const restoreLabel=offspring
+ const animalId=NGTStore.animalId(animal);
+ const target=P.esc(JSON.stringify({animalId}));
+ const idArg=P.esc(JSON.stringify(animalId));
+ const restoreLabel=AnimalEngine.isOffspringAnimal(animal)
   ?'Zurück zu den Nachzuchten'
   :'Zurück in den Bestand';
- const restore=inactive
-  ?'<button class="tc2ProfileAction tc2ProfileRestore" style="grid-column:1/-1" onclick="NGTAnimals.restoreById(\''+P.jsArg(animalId)+'\')"><div class="tc2ProfileActionIcon">↩</div><div class="tc2ProfileActionText">'+restoreLabel+'</div><div class="tc2ProfileActionArrow">›</div></button>'
-  :'';
+ const restore=AnimalEngine.isActiveAnimal(animal)
+  ?''
+  :P.action('↩',restoreLabel,`NGTAnimals.restoreById(${idArg})`,'tc2ProfileRestore');
 
- const specialAction=P.action(
-  '⚑',
-  'Besonderheiten',
-  "NGT500.route('specialConditions',"+P.esc(JSON.stringify({animalId}))+")",
-  true
- );
-
- return restore+specialAction+
-  '<button class="tc2ProfileAction danger" style="grid-column:1/-1;width:100%;min-height:68px;background:linear-gradient(180deg,#d63a3a,#b6222b)!important;border:1px solid rgba(255,125,125,.55)!important;color:#fff!important;box-shadow:0 14px 30px rgba(125,0,12,.28)!important" onclick="'+removeAction+'"><div class="tc2ProfileActionIcon">🗑️</div><div class="tc2ProfileActionText">Tier löschen</div><div class="tc2ProfileActionArrow" style="color:#fff!important">›</div></button>';
+ return restore+P.action('⚑','Besonderheiten',`NGT500.route('specialConditions',${target})`)+
+  `<button type="button" class="tc2ProfileDelete danger" onclick="NGTAnimals.removeById(${idArg})">Tier löschen</button>`;
 };
+
+P.returnRoute=function(animal,context){
+ const origin=context.returnTo;
+ if(origin&&['animals','offspring','smartDashboard'].includes(origin.name)){
+  return origin;
+ }
+ if(animal&&!AnimalEngine.isActiveAnimal(animal)){
+  return {name:'animals',args:{view:'archive',status:AnimalEngine.canonicalStatus(animal.status)}};
+ }
+ if(animal&&AnimalEngine.isOffspringAnimal(animal)){
+  return {name:'offspring',args:{group:animal.animalGroup,genus:animal.genus}};
+ }
+ return {name:'animals',args:animal?{group:animal.animalGroup||'Unsortiert'}:{}};
+};
+
+P.returnLabel=function(target){
+ if(target.name==='smartDashboard')return 'Zu den Aufgaben';
+ if(target.name==='offspring')return 'Zurück zu den Nachzuchten';
+ if(target.args?.view==='archive')return 'Zum Archiv';
+ return target.args?.group?'Zur Tiergruppe':'Zum Bestand';
+};
+
 P.row=function(date,label,deleteAction){return '<div class="tc2ListRowFull"><div><b>'+P.esc(date||'-')+'</b><small>'+P.esc(label||'')+'</small></div><button class="danger" onclick="'+deleteAction+'">Löschen</button></div>';};
 
 P.setContext=function(args){
@@ -55,10 +71,14 @@ P.setContext=function(args){
  P.state.tab=next.tab||'overview';
 };
 P.getTab=function(){return P.state.tab;};
-P.setTab=function(tab,kind){
+P.setTab=function(tab,kind,savedId){
  const context=P.state.ctx||{};
  const ref=context.animalId?{animalId:context.animalId}:{t:context.t,i:Number(context.i||0)};
- NGT500.route('profile',{...ref,tab,...(kind?{kind}:{})},{replace:true,noHistory:true});
+ const args={...ref,tab};
+ if(context.returnTo)args.returnTo=context.returnTo;
+ if(kind)args.kind=kind;
+ if(savedId)args.savedId=savedId;
+ NGT500.route('profile',args,{replace:true,noHistory:true});
 };
 P.getContext=function(){return P.state.ctx;};
 

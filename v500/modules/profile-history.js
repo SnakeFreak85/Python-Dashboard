@@ -134,7 +134,7 @@ function addShed(){
  );
 
  if(result){
-  NGTProfile.setTab('life','shed');
+  NGTProfile.finishCare('shed',result.event);
  }
 }
 
@@ -176,7 +176,7 @@ function addWeight(){
  );
 
  if(result){
-  NGTProfile.setTab('life','weight');
+  NGTProfile.finishCare('weight',result.event);
  }
 }
 

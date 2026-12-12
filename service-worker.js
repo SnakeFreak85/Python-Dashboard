@@ -1,6 +1,7 @@
 const TC_VERSION='1.0.4-rc.11';
 const TC_CACHE=
- 'terracontrol-'+TC_VERSION+'-breeding-4-genetics-5-bulk-actions-1-household-1-i18n-7-announcements-i18n-1-offspring-stock-1-food-planning-2-feeder-prices-4-special-conditions-1-start-2-navigation-1-profile-care-1-menu-1';
+ 'terracontrol-'+TC_VERSION+'-breeding-4-genetics-5-bulk-actions-1-household-1-i18n-7-announcements-i18n-1-offspring-stock-1-food-planning-2-feeder-prices-4-special-conditions-1-start-2-navigation-1-profile-care-1-menu-1-return-1';
+const PROFILE_RETURN_QUERY='&return=1';
 const PROFILE_CARE_QUERY='&care=1';
 const NAVIGATION_QUERY='&nav=1';
 const SPECIAL_CONDITIONS_QUERY='&sc=1';
@@ -70,17 +71,17 @@ const APP_SHELL=[
  './v500/tc2.css'+LIGHT_THEME_QUERY+SPECIAL_CONDITIONS_QUERY,
  './v500/taxonomy-ui-color.css'+PROFILE_RECOMMENDATION_QUERY,
  './v500/theme.css'+LIGHT_THEME_QUERY,
- './v500/tc2-polish.css'+TC2_POLISH_QUERY+NAVIGATION_QUERY+PROFILE_CARE_QUERY,
+ './v500/tc2-polish.css'+TC2_POLISH_QUERY+NAVIGATION_QUERY+PROFILE_CARE_QUERY+PROFILE_RETURN_QUERY,
  './v500/i18n.css'+I18N_QUERY,
 
  './v500/vendor/qrcode.min.js'+VERSION_QUERY,
  './v500/locales/de.js'+I18N_QUERY,
- './v500/locales/en.js'+I18N_QUERY+'-feeder-prices-4'+SPECIAL_CONDITIONS_QUERY+NAVIGATION_QUERY+PROFILE_CARE_QUERY,
- './v500/locales/it.js'+I18N_QUERY+'-feeder-prices-4'+SPECIAL_CONDITIONS_QUERY+NAVIGATION_QUERY+PROFILE_CARE_QUERY,
- './v500/locales/hu.js'+I18N_QUERY+'-feeder-prices-4'+SPECIAL_CONDITIONS_QUERY+NAVIGATION_QUERY+PROFILE_CARE_QUERY,
+ './v500/locales/en.js'+I18N_QUERY+'-feeder-prices-4'+SPECIAL_CONDITIONS_QUERY+NAVIGATION_QUERY+PROFILE_CARE_QUERY+PROFILE_RETURN_QUERY,
+ './v500/locales/it.js'+I18N_QUERY+'-feeder-prices-4'+SPECIAL_CONDITIONS_QUERY+NAVIGATION_QUERY+PROFILE_CARE_QUERY+PROFILE_RETURN_QUERY,
+ './v500/locales/hu.js'+I18N_QUERY+'-feeder-prices-4'+SPECIAL_CONDITIONS_QUERY+NAVIGATION_QUERY+PROFILE_CARE_QUERY+PROFILE_RETURN_QUERY,
  './v500/i18n.js'+I18N_QUERY,
 
- './v500/core.js'+CORE_FOOD_PLANNING_QUERY+SPECIAL_CONDITIONS_QUERY+NAVIGATION_QUERY,
+ './v500/core.js'+CORE_FOOD_PLANNING_QUERY+SPECIAL_CONDITIONS_QUERY+NAVIGATION_QUERY+PROFILE_RETURN_QUERY,
  './v500/date-display.js'+DATE_DISPLAY_QUERY,
  './v500/theme.js'+VERSION_QUERY,
  './v500/id-manager.js'+VERSION_QUERY,
@@ -126,23 +127,23 @@ const APP_SHELL=[
 
  './v500/modules/animals-core.js'+ANIMAL_ARCHIVE_QUERY+NAVIGATION_QUERY,
  './v500/modules/animals-food.js'+VERSION_QUERY,
- './v500/modules/animals-stock.js'+ANIMAL_ARCHIVE_QUERY+SPECIAL_CONDITIONS_QUERY+NAVIGATION_QUERY+PROFILE_CARE_QUERY,
+ './v500/modules/animals-stock.js'+ANIMAL_ARCHIVE_QUERY+SPECIAL_CONDITIONS_QUERY+NAVIGATION_QUERY+PROFILE_CARE_QUERY+PROFILE_RETURN_QUERY,
  './v500/modules/animals-editor.js'+BREEDING_QUERY,
- './v500/modules/animals.js'+ANIMAL_BULK_ACTIONS_QUERY+SPECIAL_CONDITIONS_QUERY+NAVIGATION_QUERY,
+ './v500/modules/animals.js'+ANIMAL_BULK_ACTIONS_QUERY+SPECIAL_CONDITIONS_QUERY+NAVIGATION_QUERY+PROFILE_RETURN_QUERY,
 
  './v500/modules/offspring-core.js'+ANIMAL_ARCHIVE_QUERY,
  './v500/modules/offspring-editor.js'+OFFSPRING_BREEDING_QUERY,
  './v500/modules/offspring.js'+OFFSPRING_BREEDING_QUERY,
  './v500/modules/breeding.js'+BREEDING_QUERY,
 
- './v500/modules/profile-core.js'+ANIMAL_ARCHIVE_QUERY+SPECIAL_CONDITIONS_QUERY+PROFILE_CARE_QUERY,
- './v500/modules/profile-history.js'+VERSION_QUERY+PROFILE_CARE_QUERY,
- './v500/modules/profile-food.js'+BULK_ACTIONS_QUERY+PROFILE_CARE_QUERY,
+ './v500/modules/profile-core.js'+ANIMAL_ARCHIVE_QUERY+SPECIAL_CONDITIONS_QUERY+PROFILE_CARE_QUERY+PROFILE_RETURN_QUERY,
+ './v500/modules/profile-history.js'+VERSION_QUERY+PROFILE_CARE_QUERY+PROFILE_RETURN_QUERY,
+ './v500/modules/profile-food.js'+BULK_ACTIONS_QUERY+PROFILE_CARE_QUERY+PROFILE_RETURN_QUERY,
  './v500/modules/profile-health.js'+VERSION_QUERY,
  './v500/modules/profile-passport.js'+VERSION_QUERY,
  './v500/modules/profile-photos.js'+VERSION_QUERY,
  './v500/modules/profile-special.js'+VERSION_QUERY+SPECIAL_CONDITIONS_QUERY,
- './v500/modules/profile.js'+PROFILE_MODULE_QUERY+SPECIAL_CONDITIONS_QUERY+PROFILE_CARE_QUERY+'&pm=1',
+ './v500/modules/profile.js'+PROFILE_MODULE_QUERY+SPECIAL_CONDITIONS_QUERY+PROFILE_CARE_QUERY+'&pm=1'+PROFILE_RETURN_QUERY,
 
  './v500/feeder-price-service.js'+VERSION_QUERY+'&r=feeder-prices-4',
  './v500/modules/feeder-prices.js'+VERSION_QUERY+'&r=feeder-prices-4',

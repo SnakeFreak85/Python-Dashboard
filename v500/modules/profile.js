@@ -167,8 +167,15 @@ function profileHistory(animal){
  const requested=P.getContext().kind;
  const kind=Object.hasOwn(filters,requested)?requested:'';
  const events=AnimalEngine.historyEvents(animal,kind?{types:[kind]}:undefined);
+ const savedId=P.getContext().savedId;
+ const saved=savedId?events.find(row=>row.entry?.id===savedId):null;
  return `<section class="tc2SubCard tc2ProfileChronicle">
   <h3>Chronik</h3>
+  ${saved?`<div class="tc2ProfileSaved" role="status">
+   <div><strong>Gerade gespeichert</strong>${NGTUI.list([saved])}</div>
+   ${P.getContext().returnTo?.name==='smartDashboard'
+    ?'<button type="button" onclick="NGTProfile.goBack()">Zu den Aufgaben</button>':''}
+  </div>`:''}
   <label><span>Einträge filtern</span>
    <select onchange="NGTProfile.setTab('life',this.value)">
     <option value="">Alle Einträge</option>
@@ -176,7 +183,7 @@ function profileHistory(animal){
      `<option value="${key}" ${key===kind?'selected':''}>${label}</option>`).join('')}
    </select>
   </label>
-  ${NGTUI.list(events)}
+  ${NGTUI.list(saved?events.filter(row=>row!==saved):events)}
  </section>`;
 }
 
@@ -190,6 +197,7 @@ function render(args){
   return (
    '<div class="tc2PageCard tc2EmptyState">'+
     'Tier nicht gefunden.'+
+    '<button type="button" onclick="NGTProfile.goBack()">Zum Bestand</button>'+
    '</div>'
   );
  }
@@ -215,32 +223,8 @@ function render(args){
 
  const scientificName=
   P.scientificName(animal);
- const offspring=AnimalEngine.isOffspringAnimal(animal);
  const inactive=!AnimalEngine.isActiveAnimal(animal);
- const backRoute=inactive
-  ?`
-   NGT500.route(
-    'animals',
-    {
-     view:'archive',
-     status:'${P.jsArg(AnimalEngine.canonicalStatus(animal.status))}'
-    }
-   )
-  `
-  :offspring
-   ?`
-   NGT500.route(
-    'offspring',
-    {
-     group:'${P.jsArg(animal.animalGroup)}',
-     genus:'${P.jsArg(
-      animal.genus||
-      'Ohne Gattung'
-     )}'
-    }
-   )
-  `
-   :`NGT500.route('animals',${P.esc(JSON.stringify({group:animal.animalGroup||'Unsortiert'}))})`;
+ const backLabel=P.returnLabel(P.returnRoute(animal,context));
 
  return `
   <div
@@ -253,9 +237,10 @@ function render(args){
    <div class="tc2ProfileTopBar">
     <button
      class="tc2ProfileTopBack"
-     onclick="${backRoute}"
+     type="button"
+     onclick="NGTProfile.goBack()"
     >
-     ‹ ${inactive?'Archiv':offspring?'Nachzuchten':'Bestand'}
+     <span aria-hidden="true">‹</span> ${backLabel}
     </button>
 
     <div
@@ -332,7 +317,7 @@ function render(args){
 
    <details class="tc2ProfileMore" ${['docs','photos','health','qr','analysis','charts'].includes(tab)?'open':''}>
     <summary>Mehr zum Tier</summary>
-    <section class="tc2ProfileActionGrid">
+    <section class="tc2ProfileActionGrid tc2ProfileMenuList">
      ${P.action(
       '✏️',
       'Bearbeiten',
@@ -535,11 +520,19 @@ function analysis(animal){
  `;
 }
 
-function setTab(tab,kind){
- P.setTab(tab,kind);
+function setTab(tab,kind,savedId){
+ P.setTab(tab,kind,savedId);
  if(tab!=='overview'){
   document.getElementById('tc2ProfileContent')?.scrollIntoView({block:'start'});
  }
+}
+
+function goBack(){
+ NGT500.backTo(P.returnRoute(P.current(),P.getContext()));
+}
+
+function finishCare(kind,event){
+ setTab('life',kind,event?.id);
 }
 
 function afterRender(){
@@ -555,6 +548,8 @@ function afterRender(){
 
 window.NGTProfile={
  setTab:setTab,
+ goBack:goBack,
+ finishCare:finishCare,
 
  addPhoto:
   P.photos.addPhoto,

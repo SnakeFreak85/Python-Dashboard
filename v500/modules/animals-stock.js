@@ -82,6 +82,25 @@ function searchBox(){
  </div>`;
 }
 
+function captureProfileOrigin(){
+ if(!document.querySelector('.tc2StockBrowse, .tc2AnimalsArchive'))return null;
+ return {
+  searchText:document.querySelector('.tc2StockSearch input')?.value||'',
+  genus:document.querySelector('.tc2StockFilters [name="genus"]')?.value||'',
+  species:document.querySelector('.tc2StockFilters [name="species"]')?.value||''
+ };
+}
+
+function restoreView(args){
+ const input=document.querySelector('.tc2StockSearch input');
+ if(!input||(!args.searchText&&!args.species))return;
+
+ input.value=args.searchText||'';
+ const species=document.querySelector('.tc2StockFilters [name="species"]');
+ if(species&&args.species)species.value=args.species;
+ search(input);
+}
+
 function searchableText(value){
  return String(value||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 }
@@ -144,7 +163,7 @@ function filterOptions(rows,key,label,current){
  ).join('');
 }
 
-function groupView(group,genus){
+function groupView(group,genus,species){
  const rows=groupAnimals(group);
  const filtered=genus?rows.filter(row=>genusLabel(row.a)===genus):rows;
 
@@ -156,7 +175,7 @@ function groupView(group,genus){
     ${filterOptions(rows,genusLabel,'Alle Gattungen',genus)}
    </select>
    <select name="species" aria-label="Art" onchange="NGTAnimals.search(this)">
-    ${filterOptions(filtered,animal=>animal.species,'Alle Arten','')}
+    ${filterOptions(filtered,animal=>animal.species,'Alle Arten',species)}
    </select>
   </div>
   <div class="tc2StockSearchResults">${searchResults(filtered,false)}</div>
@@ -337,7 +356,7 @@ function render(args){
   return archiveView(args);
  }
 
- if(args.group)return groupView(args.group,args.genus||'');
+ if(args.group)return groupView(args.group,args.genus||'',args.species||'');
 
  const items=groups();
  return `<section class="tc2AnimalsPage tc2StockBrowse">
@@ -356,6 +375,8 @@ function render(args){
 P.stock={
  render:render,
  archiveView:archiveView,
+ captureProfileOrigin:captureProfileOrigin,
+ restoreView:restoreView,
  groups:groups,
  groupTile:groupTile,
  search:search

@@ -2526,3 +2526,79 @@ html[data-tc-theme="light"] .tc2FoodDemandItem{
 .tc2ProfilePage .tc2ProfilePublicId{
  margin-bottom:4px;
 }
+
+.tc2ProfileV4 .tc2ProfileActionGrid.tc2ProfileMenuList{
+ grid-template-columns:minmax(0,1fr);
+ gap:0;
+}
+
+.tc2ProfileV4 .tc2ProfileMenuList .tc2ProfileAction{
+ grid-template-columns:24px minmax(0,1fr) 16px;
+ min-height:44px!important;
+ gap:8px;
+ padding:6px 3px!important;
+ border:0!important;
+ border-top:1px solid var(--tc-polish-line)!important;
+ border-radius:0!important;
+ background:transparent!important;
+ box-shadow:none!important;
+}
+
+.tc2ProfileV4 .tc2ProfileMenuList .tc2ProfileAction:hover{
+ transform:none;
+ background:var(--tc-polish-accent-soft)!important;
+}
+
+.tc2ProfileV4 .tc2ProfileMenuList .tc2ProfileActionIcon{
+ width:24px;
+ height:24px;
+ border:0;
+ background:none;
+ font-size:15px;
+}
+
+.tc2ProfileV4 .tc2ProfileMenuList .tc2ProfileActionText{
+ font-size:14px;
+ white-space:normal;
+}
+
+.tc2ProfileV4 .tc2ProfileMenuList .tc2NavIcon{
+ width:16px;
+ height:16px;
+}
+
+.tc2ProfileV4 .tc2ProfileMenuList .tc2ProfileDelete{
+ justify-self:start;
+ width:auto!important;
+ min-height:44px;
+ margin:6px 0 0!important;
+ padding:6px 4px!important;
+ border:0!important;
+ background:transparent!important;
+ box-shadow:none!important;
+ color:var(--tc-polish-danger)!important;
+ font-size:13px;
+ text-decoration:underline;
+ text-underline-offset:3px;
+}
+
+.tc2ProfileSaved{
+ display:flex;
+ flex-wrap:wrap;
+ align-items:center;
+ justify-content:space-between;
+ gap:8px;
+ margin-bottom:12px;
+ padding:8px 10px;
+ background:var(--tc-polish-accent-soft);
+ border-radius:10px;
+}
+
+.tc2ProfileSaved .listLine{
+ margin:4px 0 0;
+}
+
+.tc2ProfileSaved button{
+ min-height:40px;
+ margin:0!important;
+}

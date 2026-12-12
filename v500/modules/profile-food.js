@@ -533,7 +533,7 @@ async function addFeed(){
   return;
  }
 
- NGTProfile.setTab('life','feed');
+ NGTProfile.finishCare('feed',result.event);
 }
 
 P.food={

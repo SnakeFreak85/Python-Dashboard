@@ -4,6 +4,11 @@ Alle relevanten Änderungen an TerraControl werden in dieser Datei dokumentiert.
 
 ## 1.0.4-rc.11
 
+- Ein kontextabhängiger Rückweg im Tierprofil merkt sich den Zustand der
+  Tierliste. Neue Pflegeeinträge sind in der Chronik hervorgehoben und
+  bieten bei Einstieg über „Aufgaben“ einen direkten Rücksprung.
+  „Mehr zum Tier“ zeigt kompakte Zeilen und eine separate Löschaktion.
+
 - Die Buttons „Dokumente“ und „Tierpass“ aus „Mehr zum Tier“ entfernt.
 
 - Tiergruppen öffnen direkt eine durchsuchbare Tierliste mit Gattungs- und

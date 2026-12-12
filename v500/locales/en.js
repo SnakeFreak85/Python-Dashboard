@@ -9,6 +9,11 @@ window.NGTLocales.en={
  name:'English',
  nativeName:'English',
  phrases:{
+  'Zu den Aufgaben':'Back to tasks',
+  'Zur Tiergruppe':'Back to animal group',
+  'Zum Archiv':'Back to archive',
+  'Zum Bestand':'Back to collection',
+  'Gerade gespeichert':'Just saved',
   'Füttern':'Feed',
   'Wiegen':'Weigh',
   'Mehr zum Tier':'More about this animal',

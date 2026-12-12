@@ -505,6 +505,11 @@ die Profilroute. Nach erfolgreichem Speichern wechselt das Profil zur Chronik
 mit passendem Ereignisfilter. Die fachlichen Schreiboperationen bleiben im
 Store. Gattungs- und Artfilter in der Bestandsgruppe filtern die bestehenden
 Tierkarten. Gespeicherte Routen mit Gattung werden als Vorauswahl geöffnet.
+Beim Öffnen eines Tierprofils aus Tierliste oder Aufgaben legt der Router
+die Ausgangsansicht als Rücksprungziel in den Profilargumenten ab. Die
+Bestandsansicht liefert die aktuellen Filterwerte. Die Scrollposition liegt
+in der Ausgangsroute und wird auch beim Browser-Zurück wiederhergestellt.
+Die Chronik hebt den gerade gespeicherten Eintrag über seine Ereignis-ID hervor.
 
 ### 8.2 Historien
 

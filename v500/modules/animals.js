@@ -222,7 +222,9 @@ window.NGTAnimals={
 NGT500.register(
  'animals',
  {
-  render:render
+  render:render,
+  afterRender:P.stock.restoreView,
+  captureProfileOrigin:P.stock.captureProfileOrigin
  }
 );
 

@@ -9,6 +9,11 @@ window.NGTLocales.it={
  name:'Italian',
  nativeName:'Italiano',
  phrases:{
+  'Zu den Aufgaben':'Torna alle attività',
+  'Zur Tiergruppe':'Torna al gruppo',
+  'Zum Archiv':'Torna all’archivio',
+  'Zum Bestand':'Torna alla raccolta',
+  'Gerade gespeichert':'Appena salvato',
   'Füttern':'Nutri',
   'Wiegen':'Pesa',
   'Mehr zum Tier':'Altro sull’animale',

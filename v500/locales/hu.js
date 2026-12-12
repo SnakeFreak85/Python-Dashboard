@@ -9,6 +9,11 @@ window.NGTLocales.hu={
  name:'Hungarian',
  nativeName:'Magyar',
  phrases:{
+  'Zu den Aufgaben':'Vissza a feladatokhoz',
+  'Zur Tiergruppe':'Vissza az állatcsoporthoz',
+  'Zum Archiv':'Vissza az archívumhoz',
+  'Zum Bestand':'Vissza az állományhoz',
+  'Gerade gespeichert':'Most mentve',
   'Füttern':'Etetés',
   'Wiegen':'Mérlegelés',
   'Mehr zum Tier':'További állatadatok',
