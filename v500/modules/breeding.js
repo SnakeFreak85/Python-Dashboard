@@ -214,37 +214,12 @@ function spiderDates(plan){
 }
 
 const spiderDay=86400000;
-const spiderVersicolorReport='https://tomsbigspiders.com/tag/c-versicolor-breeding/';
-const spiderBreedingReports='https://fearnottarantulas.com/pages/tarantula-breeding-projects';
-const spiderReference={
- 'caribena versicolor':{
-  cocoon:{days:[89,153],from:'pairing',url:'https://thetarantulacollective.com/caresheets/caribena-versicolor',label:'Haltungsbericht'},
-  // Hatch had already occurred by the first observed emergence on day 52.
-  hatch:{days:[0,52],from:'cocoon',url:spiderVersicolorReport,label:'Einzelbericht (Schlupf zwischen Kokonbau und Austritt)'},
-  emergence:{days:[52,55],from:'cocoon',url:spiderVersicolorReport,label:'Einzelbericht'}
- },
- 'dolichothele diamantinensis':{
-  // Report records only months: September to October, then October to November.
-  cocoon:{days:[1,60],from:'pairing',url:spiderBreedingReports,label:'Zuchtbericht (Monatsangaben)'},
-  hatch:{days:[1,60],from:'cocoon',url:spiderBreedingReports,label:'Zuchtbericht (Monatsangaben)'}
- },
- 'psalmopoeus reduncus':{
-  // January 2016 pairing; sac found March 9; hatch had occurred by April 3.
-  cocoon:{days:[38,68],from:'pairing',url:spiderBreedingReports,label:'Einzelbericht (Funddatum)'},
-  hatch:{days:[0,25],from:'cocoon',url:spiderBreedingReports,label:'Einzelbericht (Schlupf bis zur Kontrolle)'}
- }
-};
-const spiderReferenceAliases={'avicularia versicolor':'caribena versicolor'};
 const spiderExpected={
  cocoon:'Kokonbau',hatch:'Schlupf',emergence:'Verlassen des Kokons'
 };
 
 function spiderTaxon(animal){
- const genus=text(animal?.genus).toLowerCase();
- const species=text(animal?.species).toLowerCase().replace(/\s+/g,' ');
- if(!genus||!/^[a-z-]+$/.test(species.replace(genus+' ','')))return '';
- const name=species.startsWith(genus+' ')?species:genus+' '+species;
- return spiderReferenceAliases[name]||name;
+ return NGTSpiderBreedingCatalog.taxon(animal?.genus,animal?.species);
 }
 
 function spiderDateWindow(range){
@@ -254,7 +229,7 @@ function spiderDateWindow(range){
 function spiderForecast(plan,dates=spiderDates(plan),timing=plan.spiderTiming){
  const mother=NGTStore.getAnimalById(plan.motherId);
  const taxon=spiderTaxon(mother||plan.motherSnapshot);
- const history=taxon?plans().filter(item=>item.id!==plan.id&&item.breedingType==='spider'&&
+ const history=taxon.includes(' ')?plans().filter(item=>item.id!==plan.id&&item.breedingType==='spider'&&
   item.status!=='cancelled'&&spiderTaxon(item.motherSnapshot)===taxon).map(spiderDates):[];
  const windows={};
  const forecast=[];
@@ -271,10 +246,14 @@ function spiderForecast(plan,dates=spiderDates(plan),timing=plan.spiderTiming){
    .filter(days=>Number.isInteger(days)&&days>=0&&days<=2000);
   const own=timing?.[key];
   const validOwn=Array.isArray(own)&&own.length===2&&own.every(days=>Number.isInteger(days)&&days>=0&&days<=2000)&&own[0]<=own[1];
-  const reference=spiderReference[taxon]?.[key];
+  const references=NGTSpiderBreedingCatalog.estimates(taxon,key);
   const consecutive=validOwn?{from:previous,days:own,label:'Eigene Vorgabe'}:
    samples.length?{from:previous,days:[Math.min(...samples),Math.max(...samples)],label:'Eigene Beobachtungen ('+samples.length+')'}:null;
-  const estimate=[consecutive,reference].find(entry=>entry&&windows[entry.from]);
+  const earliest=windows[previous]?.range[0]??windows[spiderSteps[lastObserved]]?.range[0];
+  const estimate=[consecutive,...references].find(entry=>{
+   const base=entry&&windows[entry.from];
+   return base&&(earliest===undefined||base.range[1]+entry.days[1]*spiderDay>=earliest);
+  });
   if(!estimate){
    forecast.push({label:spiderExpected[key],window:'',sources:[]});
    return;
@@ -282,12 +261,7 @@ function spiderForecast(plan,dates=spiderDates(plan),timing=plan.spiderTiming){
   const base=windows[estimate.from];
   const lower=base.range[0]+estimate.days[0]*spiderDay;
   const upper=base.range[1]+estimate.days[1]*spiderDay;
-  const latestObservation=windows[spiderSteps[lastObserved]]?.range[0]??lower;
-  const range=[Math.max(lower,latestObservation),upper];
-  if(range[0]>range[1]){
-   forecast.push({label:spiderExpected[key],window:'',sources:[]});
-   return;
-  }
+  const range=[Math.max(lower,earliest??lower),upper];
   const sources=[...base.sources,estimate];
   windows[key]={range,sources};
   forecast.push({label:spiderExpected[key],window:spiderDateWindow(range),sources});
@@ -298,11 +272,12 @@ function spiderForecast(plan,dates=spiderDates(plan),timing=plan.spiderTiming){
 function spiderForecastMarkup(plan,dates,timing){
  const {taxon,forecast}=spiderForecast(plan,dates,timing);
  if(!dates.pairing)return '<p class="muted">Trage das Verpaarungsdatum ein.</p>';
- return `${taxon?`<p><i>${esc(taxon[0].toUpperCase()+taxon.slice(1))}</i></p>`:
+ return `${taxon?`<p><i>${esc(NGTSpiderBreedingCatalog.displayName(taxon))}</i></p>`:
   '<p class="muted">Für artspezifische Richtwerte bitte Gattung und Art beim Tier hinterlegen.</p>'}
   ${forecast.map(({label,window,sources})=>`<p><strong>${label}</strong> · ${window?esc(window):'Kein Zeitfenster verfügbar'}
-   ${sources.length?`<br><small>${sources.map(({url,label})=>url?
-    `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(label)}</a>`:esc(label)).join(' · ')}</small>`:''}</p>`).join('')}
+   ${sources.length?`<br><small>${sources.map(({url,label,links})=>url?
+    `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(label)}</a>`:
+    esc(label)+(links||[]).map((link,index)=>` <a href="${esc(link)}" target="_blank" rel="noopener noreferrer">Quelle ${index+1}</a>`).join('')).join(' · ')}</small>`:''}</p>`).join('')}
   ${forecast.some(row=>row.window)?'<p class="muted">Die Zeitfenster sind Richtwerte. Beobachtete Termine werden für die weitere Berechnung übernommen.</p>':''}`;
 }
 

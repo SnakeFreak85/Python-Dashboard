@@ -36,6 +36,8 @@ function classify(value,group){
  if(inherited!=='generic') return inherited;
  const text=normalize(value);
 
+ if(window.NGTSpiderBreedingCatalog?.hasGenus(value))return 'spider';
+
  if(
   /(vogelspinne|spinne|spider|tarantul|tarantel|lasiodora|xenesthis|xenestis|brachypelma|caribena|nhandu|poecilotheria|psalmopoeus|theraphosa|grammostola|avicularia)/.test(
    text

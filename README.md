@@ -23,7 +23,7 @@ Der aktuelle operative Stand und die nächsten Schritte stehen in `PROJECT_HANDO
 
 ### Spinnenverpaarung
 
-Im Tierprofil unter **Mehr zum Tier → Verpaarung** zeigt TerraControl nach Eingabe des Verpaarungsdatums verfügbare Zeitfenster für Kokonbau, Schlupf und das Verlassen des Kokons. Die Berechnung verwendet Gattung und Art des Weibchens sowie dokumentierte Etappen. Eigene Beobachtungen derselben Art ergänzen den hinterlegten Datenbestand. Für Arten oder Etappen ohne passende Daten bleibt das Zeitfenster offen.
+Im Tierprofil unter **Mehr zum Tier → Verpaarung** zeigt TerraControl nach Eingabe des Verpaarungsdatums verfügbare Zeitfenster für Kokonbau, Schlupf und das Verlassen des Kokons. Die Berechnung verwendet Gattung und Art des Weibchens sowie dokumentierte Etappen. Eigene Beobachtungen derselben Art ergänzen den hinterlegten Datenbestand. Fehlen passende Artdaten, kann TerraControl Beobachtungen anderer Arten derselben Gattung als groben Gattungsrichtwert anzeigen. Für Etappen ohne Referenz bleibt das Zeitfenster offen.
 
 ## Architektur
 

@@ -4,6 +4,8 @@ Alle relevanten Änderungen an TerraControl werden in dieser Datei dokumentiert.
 
 ## 1.0.4-rc.11
 
+- Zuchtprognose für Spinnen um weitere Arten, Quellen und ausgewiesene Gattungsrichtwerte erweitert.
+
 - Spinnenverpaarung direkt im Tierprofil erfassen. Kokonbau, Schlupf und Verlassen des Kokons mit automatischen artspezifischen Richtwerten, eigenen Beobachtungen und optionalen Vorgaben verfolgen.
 
 - Spinnen erhalten auswählbare Entwicklungsphasen mit bestätigbaren Vorschlägen bei vollständigen Häutungen. Nummerierte Häutungsstadien bleiben separat.

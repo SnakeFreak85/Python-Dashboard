@@ -283,6 +283,25 @@ function testRuntime(){
      )
     );
 
+    const spiderCatalog=win.NGTSpiderBreedingCatalog;
+    const regius=spiderCatalog?.estimates('phidippus regius','cocoon')[0];
+    const audax=spiderCatalog?.estimates('phidippus audax','cocoon')[0];
+    record(
+     'Springspinne erkannt und artspezifisches Zeitfenster verfügbar',
+     win.NGTTaxonomyUI.classify('Phidippus regius')==='spider'&&
+      regius?.days.join(',')==='21,35'&&!!regius.url
+    );
+    record(
+     'Gattungsrichtwert enthält Quelle und bleibt auf die Gattung begrenzt',
+     audax?.label.includes('Gattungsrichtwert')&&!!audax.links.length&&
+      !spiderCatalog.estimates('argiope bruennichi','cocoon').length
+    );
+    record(
+     'Historischer Name wird dem gültigen Katalogeintrag zugeordnet',
+     spiderCatalog?.taxon('Brachypelma','Brachypelma vagans')==='tliltocatl vagans'&&
+      spiderCatalog.estimates('tliltocatl vagans','cocoon')[0]?.days.join(',')==='28,56'
+    );
+
     record(
      'Keine veralteten Parallelmodule aktiv',
      !(
