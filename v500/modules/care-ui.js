@@ -10,12 +10,21 @@ function spider(animal){
  )==='spider';
 }
 
-function measurementFields(prefix,values){
- values=values||{};
+function measurementFields(prefix,input){
+ const values=AnimalEngine.spiderMeasurement(input);
+ const options=Object.entries(AnimalEngine.spiderPhases).map(([key,label])=>
+  `<option value="${key}" ${key===values.phase?'selected':''}>${label}</option>`
+ ).join('');
  return `<label><span>Körperlänge (KL) in mm</span>
   <input id="${prefix}Length" name="bodyLengthMm" type="number" step="0.1" min="0.1" value="${esc(values.bodyLengthMm??'')}">
  </label>
- <label><span>Häutungsstadium</span>
+ <label><span>Entwicklungsphase</span>
+  <select id="${prefix}Phase" name="phase">
+   <option value="">Unbekannt / keine Angabe</option>
+   ${options}
+  </select>
+ </label>
+ <label><span>Nummeriertes Häutungsstadium</span>
   <input id="${prefix}Stage" name="stage" maxlength="32" placeholder="FH 3" value="${esc(values.stage||'')}">
  </label>`;
 }
@@ -42,13 +51,13 @@ function readSpiderBaseline(animal){
  if(!document.getElementById('edSpider')||!spider(animal))return true;
  const val=id=>document.getElementById(id).value;
  const length=val('edSpiderLength');
- const values=AnimalEngine.spiderMeasurement({bodyLengthMm:length,stage:val('edSpiderStage')});
+ const values=AnimalEngine.spiderMeasurement({bodyLengthMm:length,stage:val('edSpiderStage'),phase:val('edSpiderPhase')});
  const date=AnimalEngine.specialDate(val('edSpiderDate'));
- if((length&&!values.bodyLengthMm)||((length||values.stage)&&!date)){
+ if((length&&!values.bodyLengthMm)||((length||values.stage||values.phase)&&!date)){
   NGT500.toast('Bitte prüfe Körperlänge und Bezugsdatum.','warn');
   return false;
  }
- animal.spiderBaseline=values.bodyLengthMm||values.stage?{...values,date}:null;
+ animal.spiderBaseline=values.bodyLengthMm||values.stage||values.phase?{...values,date}:null;
  return true;
 }
 
@@ -62,8 +71,22 @@ function shedFields(animal){
  return `<div class="tc2CareForm">
   ${measurementFields('shedSpider')}
   <button type="button" onclick="NGTCareUI.suggestStage()">Nächstes Stadium vorschlagen</button>
+  <button type="button" onclick="NGTCareUI.suggestPhase()">Nächste Entwicklungsphase vorschlagen</button>
   <label><span>Foto der Häutung</span><input id="shedPhoto" type="file" accept="image/*"></label>
  </div>`;
+}
+
+function suggestPhase(){
+ if(!document.getElementById('shedComplete')?.checked){
+  NGT500.toast('Eine neue Entwicklungsphase setzt eine vollständige Häutung voraus.','warn');
+  return;
+ }
+ const phase=AnimalEngine.nextSpiderPhase(NGTProfileInternal.current(),document.getElementById('shedDate').value);
+ if(phase){
+  document.getElementById('shedSpiderPhase').value=phase;
+ }else{
+  NGT500.toast('Für dieses Datum gibt es keine nächste Entwicklungsphase.','warn');
+ }
 }
 
 function suggestStage(){
@@ -86,14 +109,17 @@ function spiderOverview(animal){
  if(!spider(animal))return '';
  const history=AnimalEngine.spiderHistory(animal);
  const current=history.find(entry=>entry.stage);
+ const phase=history.find(entry=>entry.phase);
  const length=history.find(entry=>entry.bodyLengthMm);
  return `<section class="tc2SubCard">
   <h3>Entwicklung der Spinne</h3>
+  <p><span>Entwicklungsphase</span> · ${phase?esc(AnimalEngine.spiderPhases[phase.phase]):'Unbekannt'}</p>
   <p>${current?`<strong>${esc(current.stage)}</strong> · ${esc(NGT500.formatDate(current.date))}`:'Stadium unbekannt'}</p>
   ${length?`<p><span>Körperlänge (KL) in mm</span> · ${esc(length.bodyLengthMm)}</p>`:''}
   <p><span>Dokumentierte Häutungen</span> · ${(animal.sheds||[]).length}</p>
   ${history.length?`<ul class="tc2SpiderGrowth">${history.map(entry=>`<li>
    <time datetime="${esc(entry.date)}">${esc(NGT500.formatDate(entry.date))}</time>
+   ${entry.phase?`<span>${esc(AnimalEngine.spiderPhases[entry.phase])}</span>`:''}
    ${entry.stage?`<span>${esc(entry.stage)}</span>`:''}
    ${entry.bodyLengthMm?`<span>${esc(entry.bodyLengthMm)} mm</span>`:''}
    ${photo(entry.photo)}
@@ -104,10 +130,11 @@ function spiderOverview(animal){
 function historyRow(row){
  const kind=historyKinds[row.kind];
  const entry=row.entry;
+ const measurement=row.kind==='shed'?AnimalEngine.spiderMeasurement(entry):null;
  return `<article class="tc2CareHistoryRow">
   <div>${NGTUI.list([row])}
    ${row.kind==='shed'&&entry?`
-    <small>${entry.complete===false?'Unvollständig':'Vollständig'}${entry.stage?' · '+esc(entry.stage):''}${entry.bodyLengthMm?' · '+esc(entry.bodyLengthMm)+' mm':''}</small>
+    <small>${entry.complete===false?'Unvollständig':'Vollständig'}${entry.complete!==false&&measurement.phase?' · '+esc(AnimalEngine.spiderPhases[measurement.phase]):''}${entry.complete!==false&&measurement.stage?' · '+esc(measurement.stage):''}${entry.bodyLengthMm?' · '+esc(entry.bodyLengthMm)+' mm':''}</small>
     ${photo(entry.photo)}
    `:''}
   </div>
@@ -226,7 +253,7 @@ function complete(id){
 }
 
 window.NGTCareUI={
- spider,editorFields,toggleSpiderFields,readSpiderBaseline,shedFields,suggestStage,
+ spider,editorFields,toggleSpiderFields,readSpiderBaseline,shedFields,suggestStage,suggestPhase,
  spiderOverview,historyRow,openHistory,saveHistory,careSchedule,openTask,saveTask,complete
 };
 

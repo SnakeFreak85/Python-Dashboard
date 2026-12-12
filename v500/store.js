@@ -1656,7 +1656,7 @@ function updateHistoryEntry(ref,kind,id,input){
     const measurement=AnimalEngine.spiderMeasurement(input);
     if(input.bodyLengthMm&&!measurement.bodyLengthMm)return {error:'Bitte gib eine gültige Körperlänge ein.'};
     const complete=input.complete!==false;
-    Object.assign(changes,measurement,{complete,stage:complete?measurement.stage:''});
+    Object.assign(changes,measurement,{complete,stage:complete?measurement.stage:'',phase:complete?measurement.phase:''});
   }
   if(kind==='health'){
     changes.title=String(input.title||'').trim();

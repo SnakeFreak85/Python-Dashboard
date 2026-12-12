@@ -747,11 +747,21 @@ function nextCareDate(animal,task){
     return Number.isFinite(time)?new Date(time).toISOString().slice(0,10):task.firstDue;
 }
 
+const spiderPhases=Object.freeze({
+    sling:"Sling",
+    juvenile:"Juvenil",
+    subadult:"Subadult",
+    adult:"Adult"
+});
+
 function spiderMeasurement(input){
-    const length=positiveNumber(input?.bodyLengthMm);
+    const stage=text(input?.stage).slice(0,32);
+    const legacyPhase=Object.keys(spiderPhases).find(key=>spiderPhases[key].toLowerCase()===stage.toLowerCase());
+    const phase=Object.hasOwn(spiderPhases,input?.phase)?input.phase:"";
     return {
-        bodyLengthMm:length,
-        stage:text(input?.stage).slice(0,32)
+        bodyLengthMm:positiveNumber(input?.bodyLengthMm),
+        stage:legacyPhase?"":stage,
+        phase:phase||legacyPhase||""
     };
 }
 
@@ -761,13 +771,24 @@ function spiderHistory(animal){
         ?[{...spiderMeasurement(baseline),date:baseline.date}]
         :[];
     const sheds=Array.isArray(animal?.sheds)?animal.sheds:[];
-    const measurements=sheds.filter(entry=>entry.bodyLengthMm||entry.stage||entry.photo)
+    const measurements=sheds.filter(entry=>entry.bodyLengthMm||entry.stage||entry.phase||entry.photo)
         .map(function(entry){
             const values=spiderMeasurement(entry);
-            if(entry.complete===false)values.stage="";
+            if(entry.complete===false){
+                values.stage="";
+                values.phase="";
+            }
             return {...values,date:entry.date,photo:entry.photo};
         });
-    return sortHistory(first.concat(measurements),"desc");
+    return sortHistory(measurements.concat(first),"desc");
+}
+
+function nextSpiderPhase(animal,date){
+    const day=specialDate(date);
+    const current=day&&spiderHistory(animal).find(entry=>entry.phase&&entry.date<=day);
+    if(!current)return "";
+    const phases=Object.keys(spiderPhases);
+    return phases[phases.indexOf(current.phase)+1]||"";
 }
 
 function nextSpiderStage(animal,date){
@@ -988,6 +1009,10 @@ window.AnimalEngine={
     createCareTask,
 
     nextCareDate,
+
+    spiderPhases,
+
+    nextSpiderPhase,
 
     spiderMeasurement,
 

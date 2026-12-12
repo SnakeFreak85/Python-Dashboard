@@ -133,7 +133,8 @@ async function addShed(){
  const length=field('shedSpiderLength')?.value||'';
  const measurement=AnimalEngine.spiderMeasurement({
   bodyLengthMm:length,
-  stage:complete?field('shedSpiderStage')?.value:''
+  stage:complete?field('shedSpiderStage')?.value:'',
+  phase:complete?field('shedSpiderPhase')?.value:''
  });
  if(length&&!measurement.bodyLengthMm){
   NGT500.toast('Bitte gib eine gültige Körperlänge ein.','warn');

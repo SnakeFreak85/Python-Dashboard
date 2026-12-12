@@ -167,7 +167,9 @@ verwaltet eigene Intervalle. Der Abstand zur nächsten Fälligkeit zählt
 ab dem tatsächlichen Erledigungsdatum.
 
 Spinnen erhalten in der Tieranlage und Bearbeitung optionale Ausgangswerte
-für Körperlänge in Millimetern und Häutungsstadium. Bei vollständigen
+für Körperlänge in Millimetern, Entwicklungsphase und nummeriertes Häutungsstadium.
+Die nächste Phase von Sling bis Adult wird nur auf Wunsch vorgeschlagen
+und erst beim Speichern der vollständigen Häutung übernommen. Bei vollständigen
 Häutungen lässt sich ein Vorschlag für numerische Stadien wie FH oder L
 übernehmen. Ohne bekannten Ausgangswert bleiben die dokumentierten Häutungen
 zählbar. Messungen und kleine, komprimierte Fotos zeigt der Verlauf im Profil.
