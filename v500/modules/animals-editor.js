@@ -257,6 +257,11 @@ function editor(t,i,fromHkn){
 
   <div class="tc2AnimalEditorBlock">
    <h4>Herkunft</h4>
+    <div class="tc2AnimalFields" id="edSpiderFields">
+     <label><span>Körperlänge (mm, ohne Beine; optional)</span><input id="edBodyLength" type="number" min="0.1" step="0.1" value="${esc(animal.bodyLengthMm??'')}"></label>
+     <label><span>Häutungsstadium (optional, z. B. FH 3)</span><input id="edMoltStage" value="${esc(animal.moltStage||'')}"></label>
+     <label><span>Bezugsdatum</span><input id="edMoltDate" type="date" value="${esc(animal.moltStageDate||'')}"></label>
+    </div>
 
     <div class="tc2AnimalFields">
      <label><span>Herkunft / ENZ / FNZ</span><input id="edOrigin" value="${esc(animal.origin||animal.originType||'')}"></label>
@@ -467,8 +472,19 @@ function save(t,i,animalId){
     (hkn.name||'Herkunftsnachweis')
    :noteBase;
 
+ const lengthRaw=document.getElementById('edBodyLength').value;
+ const length=lengthRaw===''?null:Number(lengthRaw);
+ const stage=document.getElementById('edMoltStage').value.trim();
+ const stageDate=document.getElementById('edMoltDate').value;
+ if((length!==null&&(!Number.isFinite(length)||length<=0))||(stage&&!stageDate)){
+  NGT500.toast('Bitte gültige Körperlänge und Bezugsdatum zum Stadium angeben.','danger');
+  return;
+ }
  const animal={
   ...old,
+  bodyLengthMm:length,
+  moltStage:stage,
+  moltStageDate:stage?stageDate:'',
   animalGroup:document.getElementById('edAnimalGroup').value.trim()||old.animalGroup||'Unsortiert',
   genus:document.getElementById('edGenus').value.trim()||'Ohne Gattung',
   species:document.getElementById('edSpecies').value.trim(),
