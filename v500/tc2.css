@@ -13812,3 +13812,36 @@ body.tc2StandaloneBody{
   margin:0 0 15px;
  }
 }
+
+.tc2SpecialPage {
+ display: grid;
+ gap: 14px;
+ overflow-wrap: anywhere;
+}
+
+.tc2SpecialPage section > article + article {
+ margin-top: 8px;
+}
+
+.tc2SpecialPage h2,
+.tc2SpecialPage h4 {
+ margin: 0;
+}
+
+.tc2SpecialPage label:not([hidden]) {
+ display: grid;
+ gap: 4px;
+ min-width: 0;
+}
+
+.tc2SpecialPage label.tc2SpecialPause {
+ grid-template-columns: auto 1fr;
+ gap: 10px;
+ align-items: center;
+}
+
+.tc2SpecialPage input[type="checkbox"] {
+ width: 20px !important;
+ min-height: 20px !important;
+ padding: 0 !important;
+}

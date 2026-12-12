@@ -74,9 +74,9 @@ function animalRecommendations(
       ?'danger'
       :'warn',
      animal.name,
-     'Fütterung prüfen: letzte Fütterung vor '+
-      feedState.days+
-      ' Tagen.',
+     feedState.retryOn
+      ?'Fütterungsversuch fällig'
+      :'Fütterung prüfen: letzte Fütterung vor '+feedState.days+' Tagen.',
      animal.name
     )
    );

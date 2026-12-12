@@ -74,6 +74,26 @@ function dueState(animal,type,options){
   type
  );
 
+ if(type==='feed'){
+  const schedule=AnimalEngine.specialFeedingSchedule(animal);
+  if(schedule.retryOn||schedule.paused){
+   const days=schedule.retryOn?AnimalEngine.daysSince(schedule.retryOn,options.now):null;
+   const offset=Math.max(0,Number(options.offsetDays)||0);
+   return {
+    type:type,
+    enabled:!!schedule.retryOn,
+    due:days!==null&&days>=-offset,
+    missing:false,
+    invalid:false,
+    interval:interval,
+    days:days,
+    overdueDays:days===null?null:Math.max(0,days),
+    retryOn:schedule.retryOn,
+    status:schedule.retryOn?'retry':'paused'
+   };
+  }
+ }
+
  if(interval===null){
   return {
    type:type,
@@ -242,8 +262,7 @@ function healthStatus(animal,options){
 
  if(
   feedState.enabled&&
-  !feedState.missing&&
-  feedState.days>=feedState.interval+7
+  feedState.overdueDays>=7
  ){
   score+=1;
   reasons.push('Fütterung überfällig');

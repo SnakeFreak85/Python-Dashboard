@@ -27,7 +27,8 @@ requiredModules.forEach(function(name){
 });
 
 function feedingRecommendationCard(
- recommendation
+ recommendation,
+ schedule
 ){
  const value=
   recommendation||{
@@ -93,13 +94,16 @@ function feedingRecommendationCard(
 
      <span>
       ${P.esc(
+       (schedule.retryOn?'Nächster Fütterungsversuch':'')||
        value.nextLabel||
        'Nächste Fütterung'
       )}:
      </span>
 
      <b>
-      ${P.esc(value.nextText||'-')}
+      ${P.esc(schedule.retryOn
+       ?NGT500.formatDate(schedule.retryOn)
+       :schedule.paused?'Erinnerungen ausgesetzt':value.nextText||'-')}
      </b>
     </div>
 
@@ -328,7 +332,8 @@ function render(args){
    ${
     !inactive
      ?feedingRecommendationCard(
-      feedingRecommendation
+      feedingRecommendation,
+      AnimalEngine.specialFeedingSchedule(animal)
      )
      :''
    }

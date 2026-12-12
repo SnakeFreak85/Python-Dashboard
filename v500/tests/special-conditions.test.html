@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Besonderheiten – Browsertest</title>
+<style>
+body{font-family:system-ui;max-width:900px;margin:2rem auto;padding:0 1rem}
+.pass{color:#176029}.fail{color:#a11616}
+iframe{position:absolute;width:1px;height:1px;left:-9999px;border:0}
+</style>
+</head>
+<body>
+<h1>Besonderheiten – Browsertest</h1>
+<p id="summary">Test läuft …</p>
+<ol id="results"></ol>
+<script>
+'use strict';
+
+const results=document.getElementById('results');
+
+function check(label,pass){
+ const row=document.createElement('li');
+ row.className=pass?'pass':'fail';
+ row.textContent=(pass?'PASS':'FAIL')+' — '+label;
+ results.appendChild(row);
+}
+
+const frame=document.createElement('iframe');
+frame.src='../../v500.html?tcTest=1';
+const savedData=localStorage.getItem('terracontrol_test_data_v1');
+const routeKeys=['terracontrol_current_route_v1','terracontrol_route_stack_v1'];
+const savedRoutes=routeKeys.map(key=>sessionStorage.getItem(key));
+
+function restore(storage,key,value){
+ if(value===null)storage.removeItem(key);
+ else storage.setItem(key,value);
+}
+
+frame.addEventListener('load',async function(){
+ try{
+  const {NGT500:app,NGTStore:store,AnimalEngine:engine,
+   CareRulesEngine:care,NGTDashboardData:dashboard}=frame.contentWindow;
+  const doc=frame.contentDocument;
+  const date=app.today();
+
+  const animal=(id,name)=>({
+   uuid:id,name,status:'Bestand',animalGroup:'Pythons',genus:'Python',
+   feedIntervalDays:14,weightIntervalDays:7,defaultFeederId:'food-1'
+  });
+  store.importJson(JSON.stringify({
+   schemaVersion:3,animals:[animal('first','Medusa'),animal('second','Naga')],
+   foodInventory:[{id:'food-1',itemName:'Ratte',variant:'50 g',qty:5}]
+  }));
+
+  const ref={animalId:'first'};
+  const get=()=>store.getAnimalById(ref.animalId);
+  const conditions=()=>engine.specialEntries(get());
+  const active=()=>engine.activeSpecialConditions(get());
+  const feed=(date,accepted)=>store.recordFeed(ref,{date,accepted,foodInventoryId:'food-1'});
+  check('Alter Datensatz ohne Besonderheiten behält seine Fälligkeit',
+   active().length===0&&care.isFeedDue(get()));
+
+  const plan={specialConditions:[
+   {id:'later',retryOn:'2026-03-20'},
+   {id:'earlier',retryOn:'2026-03-18',pauseFeeding:true}
+  ]};
+  check('Frühester Versuch gilt unabhängig vom Intervall und ohne verfrühte Erinnerung',
+   care.feedDueState(plan,{now:'2026-03-17'}).due===false&&
+   care.feedDueState(plan,{now:'2026-03-17',offsetDays:1}).retryOn==='2026-03-18'&&
+   care.isFeedDue(plan,{now:'2026-03-18'}));
+  check('Ungültiger Kalendertag erzeugt keinen Eintrag',
+   !store.saveSpecialCondition(ref,{type:'refusal',retryOn:'2026-02-30'})&&active().length===0);
+
+  app.route('profile',ref);
+  const management=Array.from(doc.querySelectorAll('.tc2ProfileActionGrid button'));
+  const button=management.find(item=>item.onclick?.toString().includes('specialConditions'));
+  check('Vollbreiter Button steht unmittelbar über Tier löschen',
+   button?.style.gridColumn==='1 / -1'&&button.nextElementSibling?.classList.contains('danger'));
+  button.click();
+
+  const form=()=>doc.querySelector('#specialConditionForm');
+  const select=type=>{
+   form().elements.type.value=type;
+   form().elements.type.dispatchEvent(new frame.contentWindow.Event('change',{bubbles:true}));
+  };
+  form().elements.pauseFeeding.checked=true;
+  form().requestSubmit();
+  check('Vordefinierte Besonderheit pausiert nur Fütterungserinnerungen',
+   active()[0]?.type==='refusal'&&!care.isFeedDue(get())&&care.isWeightDue(get()));
+
+  const customTitle='Kontrolle <img src=x>';
+  select('custom');
+  form().elements.title.value=customTitle;
+  form().elements.note.value='Erste Notiz';
+  form().requestSubmit();
+  select('shedding');
+  form().requestSubmit();
+  check('Mehrere aktive Einträge, individuelle Titel bleiben Text',
+   active().length===3&&doc.querySelector('.tc2SpecialPage').textContent.includes(customTitle)&&
+   !doc.querySelector('.tc2SpecialPage img'));
+
+  const customId=active().find(entry=>entry.type==='custom').id;
+  doc.querySelector(`[data-id="${customId}"][onclick*=".edit"]`).click();
+  check('Bearbeiten lädt die Daten genau dieses Eintrags',
+   form().elements.title.value===customTitle&&form().elements.note.value==='Erste Notiz');
+  form().elements.note.value='Aktualisiert';
+  form().elements.retryOn.value=date;
+  form().requestSubmit();
+  check('Fälliger Versuch erscheint auch bei pausiertem Rhythmus',
+   dashboard.plannedFeeds(0).some(row=>row.animalId==='first'&&row.type==='Fütterungsversuch')&&
+   conditions().find(entry=>entry.id===customId)?.note==='Aktualisiert');
+
+  app.route('smartDashboard');
+  check('Smart Dashboard zeigt aktive Einträge und verlinkt auf das jeweilige Tier',
+   doc.querySelectorAll('button[onclick*="specialConditions"]').length===3);
+  app.route('animals',{group:'Pythons',genus:'Python'});
+  check('Bestandsübersicht zeigt die Besonderheiten am betroffenen Tier',
+   Array.from(doc.querySelectorAll('.tc2TaxAnimal')).some(row=>row.textContent.includes(customTitle)));
+
+  app.route('profile',{...ref,tab:'feeds'});
+  check('Fütterungsformular bleibt bei pausierter Erinnerung zugänglich',
+   !!doc.querySelector('#feedDate'));
+
+  feed('2000-01-01',true);
+  check('Rückdatierte Erfolge vor Beginn verändern keine Besonderheit',active().length===3);
+  feed(date,false);
+  check('Verweigerter Versuch erledigt den Termin und lässt die Besonderheit aktiv',
+   active().length===3&&conditions().find(entry=>entry.id===customId)?.retryOn===''&&!care.isFeedDue(get()));
+  feed(date,true);
+  check('Erfolgreiche Einzelfütterung beendet nur Futterverweigerung',
+   active().length===2&&conditions().find(entry=>entry.type==='refusal')?.endReason==='feeding');
+
+  store.recordShed(ref,{date,complete:false});
+  check('Unvollständige Häutung lässt die Häutungsphase aktiv',
+   active().some(entry=>entry.type==='shedding'));
+  app.route('profile',{...ref,tab:'sheds'});
+  doc.querySelector('button[onclick="NGTProfile.addShed()"]').click();
+  check('Vollständige Häutung aus dem Profil beendet die Häutungsphase',
+   active().length===1&&conditions().find(entry=>entry.type==='shedding')?.endReason==='shedding');
+
+  const refused={type:'refusal'};
+  store.saveSpecialCondition(ref,refused);
+  store.saveSpecialCondition({animalId:'second'},refused);
+  const requests=[
+   {animalId:'first',date,quantity:1,accepted:true,foodInventoryId:'food-1'},
+   {animalId:'second',date,quantity:1,accepted:false,foodInventoryId:'food-1'}
+  ];
+  check('Abgelehnte Sammelfütterung ändert keine Besonderheit',
+   !store.recordFeedsBulk([requests[0],{...requests[1],quantity:100}]).ok&&active().length===2);
+  check('Sammelfütterung beendet nur Verweigerungen mit erfolgreichem Eintrag',
+   store.recordFeedsBulk(requests).ok&&active().length===1&&
+   engine.activeSpecialConditions(store.getAnimalById('second')).length===1);
+
+  app.route('specialConditions',ref);
+  doc.querySelector(`[data-id="${customId}"][onclick*=".end"]`).click();
+  check('Manuelles Beenden verschiebt den einzelnen Eintrag mit Abschlussgrund in die Historie',
+   active().length===0&&conditions().find(entry=>entry.id===customId)?.endReason==='manual');
+  check('Bereits beendete Einträge können weder geändert noch erneut beendet werden',
+   !store.saveSpecialCondition(ref,{id:customId,type:'quarantine'})&&!store.endSpecialCondition(ref,customId));
+
+  const backup=store.exportBackup();
+  const snapshot=JSON.stringify(store.snapshot());
+  store.clearLocal();
+  store.importBackup(backup);
+  check('Backup erhält aktive Einträge, Historie und stabile IDs',
+   JSON.stringify(store.snapshot())===snapshot&&conditions().length===4);
+
+  const reload=new Promise(resolve=>frame.addEventListener('load',resolve,{once:true}));
+  frame.contentWindow.location.reload();
+  await reload;
+  const reloadedStore=frame.contentWindow.NGTStore;
+  check('Reload lädt die Daten aus dem lokalen Store',
+   reloadedStore.getAnimalById('first').specialConditions.length===4&&
+   reloadedStore.getAnimalById('second').specialConditions[0].type==='refusal');
+ }catch(error){
+  check(error.stack||error.message,false);
+ }finally{
+  frame.remove();
+  restore(localStorage,'terracontrol_test_data_v1',savedData);
+  routeKeys.forEach((key,index)=>restore(sessionStorage,key,savedRoutes[index]));
+  const failures=results.querySelectorAll('.fail').length;
+  document.getElementById('summary').textContent=
+   failures?failures+' von '+results.children.length+' Prüfungen fehlgeschlagen.':
+   results.children.length+' Prüfungen erfolgreich.';
+  document.title=(failures?'FAIL':'PASS')+' — Besonderheiten';
+ }
+},{once:true});
+
+document.body.appendChild(frame);
+</script>
+</body>
+</html>

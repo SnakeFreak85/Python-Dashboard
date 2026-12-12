@@ -699,6 +699,99 @@ function historyEvents(animal,options){
     return sortHistory(rows,"desc");
 }
 
+const specialTypes=Object.freeze({
+    refusal:"Futterverweigerung",
+    shedding:"Häutungsphase",
+    quarantine:"Quarantäne",
+    treatment:"Behandlung",
+    custom:"Individuell"
+});
+
+function specialDate(value){
+    const date=text(value);
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(date))return "";
+    const time=Date.parse(date);
+    return Number.isFinite(time)&&new Date(time).toISOString().slice(0,10)===date
+        ?date
+        :"";
+}
+
+function specialEntries(animal){
+    const entries=animal&&animal.specialConditions;
+    return Array.isArray(entries)
+        ?entries.filter(entry=>entry&&entry.id)
+        :[];
+}
+
+function activeSpecialConditions(animal){
+    return specialEntries(animal).filter(entry=>!entry.endedOn);
+}
+
+function specialConditionLabel(entry){
+    return entry.type==="custom"
+        ?entry.title
+        :specialTypes[entry.type]||entry.title;
+}
+
+function createSpecialCondition(input,id,startedOn){
+    const type=text(input.type);
+    const title=text(input.title);
+    const retryOn=specialDate(input.retryOn);
+    if(
+        !Object.hasOwn(specialTypes,type)||
+        (type==="custom"&&!title)||
+        (input.retryOn&&!retryOn)
+    ){
+        return null;
+    }
+
+    return {
+        id,
+        type,
+        title:type==="custom"?title.slice(0,100):"",
+        note:text(input.note).slice(0,1000),
+        pauseFeeding:input.pauseFeeding===true,
+        retryOn,
+        startedOn,
+        endedOn:"",
+        endReason:""
+    };
+}
+
+function endSpecialCondition(entry,date,reason){
+    return {...entry,endedOn:date,endReason:reason};
+}
+
+function resolveSpecialConditions(animal,event,reason){
+    const date=specialDate(event.date);
+    const type=reason==="feeding"?"refusal":"shedding";
+    const success=reason==="feeding"?event.accepted:event.complete;
+    if(!date)return;
+
+    const active=activeSpecialConditions(animal);
+    if(!active.length)return;
+
+    animal.specialConditions=animal.specialConditions.map(entry=>{
+        if(!active.includes(entry)||entry.startedOn>date)return entry;
+        if(success&&entry.type===type){
+            return endSpecialCondition(entry,date,reason);
+        }
+        if(reason==="feeding"&&entry.retryOn&&entry.retryOn<=date){
+            return {...entry,retryOn:""};
+        }
+        return entry;
+    });
+}
+
+function specialFeedingSchedule(animal){
+    const active=activeSpecialConditions(animal);
+    const retryOn=active.map(entry=>specialDate(entry.retryOn)).filter(Boolean).sort()[0]||"";
+    return {
+        retryOn,
+        paused:active.some(entry=>entry.pauseFeeding===true)
+    };
+}
+
 function getFeedInterval(animal){
     animal=animal||{};
 
@@ -823,6 +916,22 @@ window.AnimalEngine={
     feedLabel,
 
     formatFeedEvent,
+
+    specialTypes,
+
+    specialEntries,
+
+    activeSpecialConditions,
+
+    specialConditionLabel,
+
+    createSpecialCondition,
+
+    endSpecialCondition,
+
+    resolveSpecialConditions,
+
+    specialFeedingSchedule,
 
     getFeedInterval,
 

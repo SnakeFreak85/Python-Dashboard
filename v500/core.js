@@ -343,6 +343,7 @@ function routeLabel(name){
   animals:'Bestand',
   offspring:'Nachzuchten',
   profile:'Tierprofil',
+  specialConditions:'Besonderheiten',
   food:'Futterbestand',
   foodDemand:'Futterbedarf',
   qr:'QR / Tierpass',

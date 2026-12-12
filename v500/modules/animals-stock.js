@@ -148,6 +148,12 @@ function animalIconGrid(rows,options){
      ?P.archiveStatus(animal)
      :'';
 
+    const conditions=AnimalEngine.activeSpecialConditions(animal);
+    const labels=conditions.map(function(entry){
+     const label=AnimalEngine.specialConditionLabel(entry);
+     return entry.type==='custom'||!window.TCI18n?label:TCI18n.t(label);
+    }).join(' · ');
+
     return `
      <button
       class="tc2TaxAnimal"
@@ -159,6 +165,7 @@ function animalIconGrid(rows,options){
       <b>${P.esc(animal.publicId||animal.displayId||'')}</b>
       <strong>${P.esc(animal.name||'Unbenannt')}</strong>
       <small>${P.esc(taxonomy||animal.animalGroup||'')}</small>
+      ${conditions.length?`<small title="${P.esc(labels)}"><span>Besonderheiten</span> · <span data-tc-i18n-skip>${P.esc(labels)}</span></small>`:''}
       ${status?`<span class="tc2TaxAnimalStatus" data-status="${P.esc(status)}">${P.esc(status)}</span>`:''}
      </button>
     `;

@@ -204,39 +204,21 @@ function feedName(animal){
 }
 
 function plannedFeeds(offset){
- return activeAnimals()
-  .filter(function(row){
-   return CareRulesEngine.isFeedDue(
-    row.a,
-    {
-     offsetDays:offset
-    }
-   );
-  })
-  .map(function(row){
-   return {
-    name:
-     row.a.name||
-     'Unbenannt',
+ const tasks=[];
+ for(const row of activeAnimals()){
+  const state=CareRulesEngine.feedDueState(row.a,{offsetDays:offset});
+  if(!state.due)continue;
 
-    food:
-     feedName(
-      row.a
-     ),
-
-    type:
-     'Fütterung',
-
-    animalId:
-     NGTStore.animalId(row.a),
-
-    t:
-     row.t,
-
-    i:
-     row.i
-   };
+  tasks.push({
+   name:row.a.name||'Unbenannt',
+   food:feedName(row.a),
+   type:state.retryOn?'Fütterungsversuch':'Fütterung',
+   animalId:NGTStore.animalId(row.a),
+   t:row.t,
+   i:row.i
   });
+ }
+ return tasks;
 }
 
 function plannedWeights(offset){

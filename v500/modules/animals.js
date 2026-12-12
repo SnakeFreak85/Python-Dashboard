@@ -30,7 +30,12 @@ function editorView(t,i,fromHkn){
 
  const animalId=NGTStore.animalId(animal);
 
- const deleteButton=`
+ const managementButtons=`
+    <button
+     type="button"
+     style="grid-column:1/-1"
+     onclick="NGT500.route('specialConditions',${P.esc(JSON.stringify({animalId}))})"
+    >Besonderheiten</button>
     <button
      class="danger"
      style="grid-column:1/-1"
@@ -43,14 +48,14 @@ function editorView(t,i,fromHkn){
  if(/<\/section>\s*$/.test(html)){
   return html.replace(
    /<\/section>\s*$/,
-   deleteButton+'   </section>'
+   managementButtons+'   </section>'
   );
  }
 
  return (
   html+
   '<div class="tc2AnimalEditorActions">'+
-   deleteButton+
+   managementButtons+
   '</div>'
  );
 }

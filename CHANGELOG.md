@@ -4,6 +4,12 @@ Alle relevanten Änderungen an TerraControl werden in dieser Datei dokumentiert.
 
 ## 1.0.4-rc.11
 
+- Tierbezogene Besonderheiten mit mehreren aktiven Einträgen, individuellen
+  Bezeichnungen und Abschlussverlauf ergänzt. Fütterungsversuche lassen sich
+  terminieren und reguläre Erinnerungen pausieren. Erfolgreiche Einzel- und
+  Sammelfütterungen sowie vollständige Häutungen aktualisieren den Status.
+  Smart Dashboard und Bestandsübersicht zeigen aktive Besonderheiten an.
+
 - Tropic Shop auf Kategorie-/Variantenabruf und den öffentlichen Preisendpunkt
   umgestellt; reguläre Kaufpreise werden getrennt von Abo-Preisen ausgewertet.
 - Frostfuttertiere.de, Frostfutter-Online und Terraristikladen hinzugefügt.

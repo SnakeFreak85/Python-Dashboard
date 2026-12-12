@@ -140,6 +140,23 @@ taxonomy-ui.js
 
 `taxonomy.js` bleibt der Daten-Controller und stellt die kompatible öffentliche `NGTTaxonomy`-API bereit. `taxonomy-ui.js` bleibt der UI-Controller und stellt `NGTTaxonomyUI` bereit. Normalisierung, lokaler Cache, Cloud-Synchronisation, Illustrationen und DOM-Dekoration liegen in getrennten internen Modulen.
 
+## Besonderheiten pro Tier
+
+Im Tierprofil steht **Besonderheiten** direkt über **Tier löschen**. Dort
+lassen sich mehrere Einträge parallel verwalten, etwa Futterverweigerung,
+Häutungsphase, Quarantäne, Behandlung oder ein Eintrag mit eigener Bezeichnung.
+Aktive Einträge lassen sich einzeln bearbeiten und beenden. Die Historie zeigt
+Beginn, Ende und Abschlussgrund an.
+
+Reguläre Fütterungserinnerungen lassen sich je Eintrag pausieren. Der früheste
+geplante Fütterungsversuch ersetzt die reguläre Erinnerung und erscheint ab
+seinem Termin als fällige Aufgabe. Ein dokumentierter Versuch am Termin oder
+danach erledigt den Termin. Eine erfolgreiche Fütterung beendet aktive
+Futterverweigerungen und eine vollständige Häutung beendet aktive Häutungsphasen.
+Das Smart Dashboard und der Tierbestand zeigen aktive Besonderheiten an.
+Fütterung, Häutung und andere Dokumentationen bleiben auch bei pausierten
+Erinnerungen verfügbar.
+
 ## Weitere Module
 
 Die aktive Anwendung enthält unter anderem:
@@ -195,6 +212,12 @@ Startseite und Smart Dashboard:
 
 ```text
 http://localhost:8000/v500/tests/dashboard.test.html
+```
+
+Besonderheiten pro Tier:
+
+```text
+http://localhost:8000/v500/tests/special-conditions.test.html
 ```
 
 Schnelleingabe und App-Chat:

@@ -1218,6 +1218,44 @@ function setAnimalDefaultFeeder(ref,feeder){
   return row.a;
 }
 
+function saveSpecialCondition(ref,input){
+  const row=resolveAnimal(ref);
+  if(!row||!input)return null;
+
+  const entries=AnimalEngine.specialEntries(row.a);
+  const existing=input.id&&entries.find(entry=>entry.id===input.id&&!entry.endedOn);
+  if(input.id&&!existing)return null;
+
+  const entry=AnimalEngine.createSpecialCondition(
+    input,
+    existing?existing.id:NGT500.uid(),
+    existing?existing.startedOn:NGT500.today()
+  );
+  if(!entry)return null;
+
+  row.a.specialConditions=existing
+    ?entries.map(item=>item===existing?entry:item)
+    :[...entries,entry];
+  save();
+  return entry;
+}
+
+function endSpecialCondition(ref,id){
+  const row=resolveAnimal(ref);
+  if(!row)return false;
+
+  const entries=AnimalEngine.specialEntries(row.a);
+  const existing=entries.find(entry=>entry.id===id&&!entry.endedOn);
+  if(!existing)return false;
+
+  row.a.specialConditions=entries.map(entry=>entry===existing
+    ?AnimalEngine.endSpecialCondition(entry,NGT500.today(),'manual')
+    :entry
+  );
+  save();
+  return true;
+}
+
 function feedInventoryItem(input,event){
   input=input||{};
   event=event||{};
@@ -1289,6 +1327,7 @@ function recordFeed(ref,input){
   }
 
   row.a.feeds.push(event);
+  AnimalEngine.resolveSpecialConditions(row.a,event,'feeding');
 
   if(
     input.deductStock===true&&
@@ -1363,6 +1402,7 @@ function recordFeedsBulk(requests){
   prepared.forEach(function(entry){
     if(!Array.isArray(entry.row.a.feeds))entry.row.a.feeds=[];
     entry.row.a.feeds.push(entry.event);
+    AnimalEngine.resolveSpecialConditions(entry.row.a,entry.event,'feeding');
   });
 
   Object.keys(totals).forEach(function(key){
@@ -1451,6 +1491,7 @@ function recordShed(ref,input){
 
   row.a.sheds.push(event);
   row.a.sheds.sort(byDate);
+  AnimalEngine.resolveSpecialConditions(row.a,event,'shedding');
 
   save();
 
@@ -1862,6 +1903,8 @@ window.NGTStore={
   deleteAnimalPhoto,
   replaceAnimalPhotos,
   setAnimalDefaultFeeder,
+  saveSpecialCondition,
+  endSpecialCondition,
   recordFeed,
   recordFeedsBulk,
   recordWeight,

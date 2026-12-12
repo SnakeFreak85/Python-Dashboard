@@ -483,6 +483,23 @@ Ein Tier kann unter anderem enthalten:
 - aktuelle und historische Messwerte,
 - Fotos und Dokumentinformationen.
 
+Besonderheiten liegen optional unter `animal.specialConditions[]`. Jeder
+Eintrag hat eine stabile `id`, einen Typ, eine optionale Notiz und bei
+individuellen Einträgen eine eigene Bezeichnung. `startedOn`, `retryOn` und
+`endedOn` sind Kalendertage im Format `YYYY-MM-DD`. `endedOn` und `endReason`
+halten den Abschluss in derselben Liste fest. Tiere ohne dieses Feld bleiben
+kompatibel. Store-Snapshot, Backup und Firebase transportieren die Einträge
+als Teil des bestehenden Tierdatensatzes.
+
+`profile-special.js` registriert die tierbezogene Route `specialConditions`.
+Die Store-Operationen `saveSpecialCondition` und `endSpecialCondition`
+adressieren Tiere und Einträge per ID. Einzel- und Sammelfütterung sowie
+Häutung lösen die Übergänge vor demselben Store-Speichervorgang aus. Ein
+rückdatierter Eintrag vor dem Beginn verändert die Besonderheit nicht.
+Die gemeinsame Fälligkeitslogik berücksichtigt zuerst den frühesten offenen
+Versuchstermin und dann die Aussetzung regulärer Erinnerungen. Der
+Versuchstermin ist unabhängig von der Einstellung des regulären Intervalls.
+
 ### 8.2 Historien
 
 Typische eingebettete Listen:

@@ -263,6 +263,30 @@ function foodRow(item){
  `;
 }
 
+function specialConditionsCard(animals){
+ const rows=animals.flatMap(function(row){
+  const animalId=NGTStore.animalId(row.a);
+  const action=esc(JSON.stringify({animalId}));
+  return AnimalEngine.activeSpecialConditions(row.a).map(function(entry){
+   return `<button type="button" class="tc2SDtask" onclick="NGT500.route('specialConditions',${action})">
+    <span aria-hidden="true">⚑</span>
+    <div>
+     <b data-tc-i18n-skip>${esc(AnimalEngine.getName(row.a))}</b>
+     <small ${entry.type==='custom'?'data-tc-i18n-skip':''}>${esc(AnimalEngine.specialConditionLabel(entry))}</small>
+     ${entry.retryOn?`<small><span>Nächster Fütterungsversuch</span> · ${esc(dateLabel(entry.retryOn))}</small>`:''}
+     ${entry.pauseFeeding?'<small>Erinnerungen ausgesetzt</small>':''}
+    </div>
+    <i>›</i>
+   </button>`;
+  });
+ });
+ return rows.length?`
+  <section class="tc2SDcard tc2SDactionCard">
+   <div class="tc2SDcardHead"><h3>Aktive Besonderheiten</h3></div>
+   ${rows.join('')}
+  </section>`:'';
+}
+
 function render(){
  const all=
   NGTDashboardData.activeAnimals();
@@ -381,6 +405,8 @@ function render(){
       `
     }
    </section>
+
+   ${specialConditionsCard(all)}
 
    ${breeding.length?`
    <section class="tc2SDcard tc2SDbreedingCard">
