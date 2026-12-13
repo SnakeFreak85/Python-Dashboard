@@ -21,6 +21,10 @@ Die sichtbare Anwendung wird über `index.html` geöffnet. Diese Startseite verw
 
 Der aktuelle operative Stand und die nächsten Schritte stehen in `PROJECT_HANDOFF.md`. Startseite und Smart Dashboard sind der verbindliche visuelle Maßstab für den kompakten TC2-App-Rahmen aller internen Seiten.
 
+### Fällige Fütterungen vorbereiten
+
+Unter **Aufgaben → Heute fällig → Benötigte Futtertiere** findest du die benötigten Mengen nach Standardfutter und Größe, zusammen mit den Tiernamen. Fällige Tiere ohne zugeordnetes Standardfutter stehen separat in der Liste.
+
 ### Spinnenverpaarung
 
 Im Tierprofil unter **Mehr zum Tier → Verpaarung** zeigt TerraControl nach Eingabe des Verpaarungsdatums verfügbare Zeitfenster für Kokonbau, Schlupf und das Verlassen des Kokons. Die Berechnung verwendet Gattung und Art des Weibchens sowie dokumentierte Etappen. Eigene Beobachtungen derselben Art ergänzen den hinterlegten Datenbestand. Fehlen passende Artdaten, kann TerraControl Beobachtungen anderer Arten derselben Gattung als groben Gattungsrichtwert anzeigen. Für Etappen ohne Referenz bleibt das Zeitfenster offen.

@@ -4,6 +4,8 @@ Alle relevanten Änderungen an TerraControl werden in dieser Datei dokumentiert.
 
 ## 1.0.4-rc.11
 
+- „Benötigte Futtertiere“ zeigt unter Aufgaben die Futtergrößen, Mengen und Tiernamen für die fällige Sammelfütterung.
+
 - Zuchtprognose für Spinnen um weitere Arten, Quellen und ausgewiesene Gattungsrichtwerte erweitert.
 
 - Spinnenverpaarung direkt im Tierprofil erfassen. Kokonbau, Schlupf und Verlassen des Kokons mit automatischen artspezifischen Richtwerten, eigenen Beobachtungen und optionalen Vorgaben verfolgen.

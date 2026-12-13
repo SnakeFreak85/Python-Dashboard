@@ -19,6 +19,8 @@ window.NGTLocales.it={
   'Juvenil':'Giovanile',
   'Subadult':'Subadulto',
   'Adult':'Adulto',
+  'Benötigte Futtertiere':'Prede necessarie',
+  'Keine Fütterungen fällig.':'Nessuna alimentazione in scadenza.',
   'Fällige Fütterungen erfassen':'Registra alimentazioni in scadenza',
   'Fällige Tiere ohne Standardfutter':'Animali in scadenza senza alimento predefinito',
   'Pflegeaufgaben':'Attività di cura',

@@ -19,6 +19,8 @@ window.NGTLocales.en={
   'Juvenil':'Juvenile',
   'Subadult':'Subadult',
   'Adult':'Adult',
+  'Benötigte Futtertiere':'Required feeders',
+  'Keine Fütterungen fällig.':'No feedings due.',
   'Fällige Fütterungen erfassen':'Log due feedings',
   'Fällige Tiere ohne Standardfutter':'Due animals without default food',
   'Pflegeaufgaben':'Care tasks',

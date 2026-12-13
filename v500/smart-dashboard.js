@@ -362,6 +362,8 @@ function render(){
      }
     </div>
     ${NGTDashboardData.plannedFeeds(0).length?`<button type="button" class="tc2DueBulk"
+     onclick="NGTDashboard.openDueFeedSupplies()">Benötigte Futtertiere</button>
+     <button type="button" class="tc2DueBulk"
      onclick="NGT500.route('bulkFeed',{due:true})">Fällige Fütterungen erfassen</button>`:''}
 
     ${

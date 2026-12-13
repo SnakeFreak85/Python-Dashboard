@@ -1,6 +1,6 @@
 const TC_VERSION='1.0.4-rc.11';
 const TC_CACHE=
- 'terracontrol-'+TC_VERSION+'-breeding-4-genetics-5-bulk-actions-1-household-1-i18n-7-announcements-i18n-1-offspring-stock-1-food-planning-2-feeder-prices-4-special-conditions-1-start-2-navigation-1-profile-care-1-menu-1-return-1-careplus-1-phase-1-spiderbreed-3';
+ 'terracontrol-'+TC_VERSION+'-breeding-4-genetics-5-bulk-actions-1-household-1-i18n-7-announcements-i18n-1-offspring-stock-1-food-planning-2-feeder-prices-4-special-conditions-1-start-2-navigation-1-profile-care-1-menu-1-return-1-careplus-1-phase-1-spiderbreed-3-duesupplies-1';
 const CARE_PLUS_QUERY='&careplus=1';
 const PROFILE_RETURN_QUERY='&return=1';
 const PROFILE_CARE_QUERY='&care=1';
@@ -77,9 +77,9 @@ const APP_SHELL=[
 
  './v500/vendor/qrcode.min.js'+VERSION_QUERY,
  './v500/locales/de.js'+I18N_QUERY,
- './v500/locales/en.js'+I18N_QUERY+'-feeder-prices-4'+SPECIAL_CONDITIONS_QUERY+NAVIGATION_QUERY+PROFILE_CARE_QUERY+PROFILE_RETURN_QUERY+CARE_PLUS_QUERY+'&phase=1',
- './v500/locales/it.js'+I18N_QUERY+'-feeder-prices-4'+SPECIAL_CONDITIONS_QUERY+NAVIGATION_QUERY+PROFILE_CARE_QUERY+PROFILE_RETURN_QUERY+CARE_PLUS_QUERY+'&phase=1',
- './v500/locales/hu.js'+I18N_QUERY+'-feeder-prices-4'+SPECIAL_CONDITIONS_QUERY+NAVIGATION_QUERY+PROFILE_CARE_QUERY+PROFILE_RETURN_QUERY+CARE_PLUS_QUERY+'&phase=1',
+ './v500/locales/en.js'+I18N_QUERY+'-feeder-prices-4'+SPECIAL_CONDITIONS_QUERY+NAVIGATION_QUERY+PROFILE_CARE_QUERY+PROFILE_RETURN_QUERY+CARE_PLUS_QUERY+'&phase=1'+'&duesupplies=1',
+ './v500/locales/it.js'+I18N_QUERY+'-feeder-prices-4'+SPECIAL_CONDITIONS_QUERY+NAVIGATION_QUERY+PROFILE_CARE_QUERY+PROFILE_RETURN_QUERY+CARE_PLUS_QUERY+'&phase=1'+'&duesupplies=1',
+ './v500/locales/hu.js'+I18N_QUERY+'-feeder-prices-4'+SPECIAL_CONDITIONS_QUERY+NAVIGATION_QUERY+PROFILE_CARE_QUERY+PROFILE_RETURN_QUERY+CARE_PLUS_QUERY+'&phase=1'+'&duesupplies=1',
  './v500/i18n.js'+I18N_QUERY,
 
  './v500/core.js'+CORE_FOOD_PLANNING_QUERY+SPECIAL_CONDITIONS_QUERY+NAVIGATION_QUERY+PROFILE_RETURN_QUERY,
@@ -122,10 +122,10 @@ const APP_SHELL=[
 
  './v500/dashboard-data.js'+DASHBOARD_FOOD_PLANNING_QUERY+SPECIAL_CONDITIONS_QUERY+CARE_PLUS_QUERY,
  './v500/modules/care-ui.js'+VERSION_QUERY+CARE_PLUS_QUERY+'&phase=1',
- './v500/smart-dashboard.js'+DASHBOARD_FOOD_PLANNING_QUERY+SPECIAL_CONDITIONS_QUERY+NAVIGATION_QUERY+CARE_PLUS_QUERY,
+ './v500/smart-dashboard.js'+DASHBOARD_FOOD_PLANNING_QUERY+SPECIAL_CONDITIONS_QUERY+NAVIGATION_QUERY+CARE_PLUS_QUERY+'&duesupplies=1',
  './v500/photo-storage.js'+HOUSEHOLD_QUERY+CARE_PLUS_QUERY,
 
- './v500/modules/dashboard.js'+START_FOOD_PLANNING_QUERY+NAVIGATION_QUERY+CARE_PLUS_QUERY,
+ './v500/modules/dashboard.js'+START_FOOD_PLANNING_QUERY+NAVIGATION_QUERY+CARE_PLUS_QUERY+'&duesupplies=1',
  './v500/hkn-import.js'+VERSION_QUERY,
 
  './v500/modules/animals-core.js'+ANIMAL_ARCHIVE_QUERY+NAVIGATION_QUERY,

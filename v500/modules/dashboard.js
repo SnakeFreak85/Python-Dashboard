@@ -524,6 +524,51 @@ function bulkFeedAnimals(){
  });
 }
 
+function dueBulkFeedIds(){
+ return new Set(NGTDashboardData.plannedFeeds(0).map(row=>row.animalId));
+}
+
+function openDueFeedSupplies(){
+ const due=dueBulkFeedIds();
+ const groups=new Map();
+ const missing=[];
+
+ for(const {a:animal} of bulkFeedAnimals()){
+  if(!due.has(NGTStore.animalId(animal)))continue;
+  const name=AnimalEngine.getDisplayName(animal)||'Unbenannt';
+  const food=bulkDefaultFood(animal);
+  if(!food){
+   missing.push(name);
+   continue;
+  }
+
+  const label=FoodInventoryEngine.itemLabel(food);
+  const unit=food.unit||'Stück';
+  const key=JSON.stringify([label.toLowerCase(),unit.toLowerCase()]);
+  if(!groups.has(key))groups.set(key,{label,unit,names:[]});
+  groups.get(key).names.push(name);
+ }
+
+ const supplies=[...groups.values()].sort((a,b)=>a.label.localeCompare(b.label,'de',{numeric:true}));
+ NGT500.modal(`
+  <div class="tc2SDdueDialog">
+   <h2>Benötigte Futtertiere</h2>
+   <div class="tc2SDdueList">
+    ${supplies.map(({label,unit,names})=>`
+     <section class="tc2SubCard">
+      <h3>${names.length} ${unit==='Stück'?'×':esc(unit)} ${esc(label)}</h3>
+      <p data-tc-i18n-skip>${esc(names.sort((a,b)=>a.localeCompare(b,'de')).join(', '))}</p>
+     </section>`).join('')}
+    ${missing.length?`<section class="tc2SubCard">
+      <h3>Fällige Tiere ohne Standardfutter</h3>
+      <p data-tc-i18n-skip>${esc(missing.sort((a,b)=>a.localeCompare(b,'de')).join(', '))}</p>
+     </section>`:''}
+    ${due.size?'':'<p>Keine Fütterungen fällig.</p>'}
+   </div>
+   <button type="button" class="tc2SDdueClose tc2ModalInitial" onclick="NGT500.closeModal(false)">Schließen</button>
+  </div>`,{label:'Benötigte Futtertiere',className:'tc2SDdueModal'});
+}
+
 function bulkFeedRow(row,selected){
  const animal=row.a;
  const animalId=NGTStore.animalId(animal);
@@ -544,7 +589,7 @@ function bulkFeedRow(row,selected){
 
 function renderBulkFeed(args={}){
  const rows=bulkFeedAnimals();
- const due=args.due?new Set(NGTDashboardData.plannedFeeds(0).map(row=>row.animalId)):new Set();
+ const due=args.due?dueBulkFeedIds():new Set();
  const missing=args.due?rows.filter(row=>due.has(NGTStore.animalId(row.a))&&!bulkDefaultFood(row.a)):[];
  const available=missing.length?rows.filter(row=>!missing.includes(row)):rows;
 
@@ -764,6 +809,7 @@ window.NGTDashboard={
  migrateAllPhotos:migrateAllPhotos,
  acknowledgeAnnouncement:
   acknowledgeAnnouncement,
+ openDueFeedSupplies:openDueFeedSupplies,
  updateBulkFeedSelection:updateBulkFeedSelection,
  toggleAllBulkFeed:toggleAllBulkFeed,
  saveBulkFeed:saveBulkFeed

@@ -19,6 +19,8 @@ window.NGTLocales.hu={
   'Juvenil':'Fiatal',
   'Subadult':'Szubadult',
   'Adult':'Kifejlett',
+  'Benötigte Futtertiere':'Szükséges eleségállatok',
+  'Keine Fütterungen fällig.':'Nincs esedékes etetés.',
   'Fällige Fütterungen erfassen':'Esedékes etetések rögzítése',
   'Fällige Tiere ohne Standardfutter':'Esedékes állatok alapértelmezett táplálék nélkül',
   'Pflegeaufgaben':'Gondozási feladatok',
